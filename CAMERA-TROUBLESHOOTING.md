@@ -138,6 +138,16 @@ Logs: `logs/2026-11-28/` (gitignored).
   electrically (3D-printed parts between metal sections), so it charges separately and
   discharges near the camera. Next: continuity-check every metal section to the main frame,
   bond floating sections with wire, REV resistive grounding strap.
+- **Idle death while replacing parts (13:43-13:49, `logs/2026-11-28/ftc-match-20261128-134946`).**
+  Teleop STOP 13:43:41; ~6 min idle while the team swapped parts on the robot. Kernel (~40 s
+  before the next INIT): `reset`, `Device not responding to set address` x2, `device not
+  accepting address 2, error -71`, `reset`: byte-for-byte the 12:31 connector-wiggle
+  fingerprint. INIT 13:49:33: STREAMING, 0 FPS, our close hung. Pattern across the day: every
+  wedged camera followed a glitch **while the camera was closed (idle)** during handling
+  (carrying, wiggling, tools on the frame, a spark); the one glitch during streaming (11:24)
+  was a clean disconnect that the SDK recovered. Hands on the connector during the wiggle
+  tests are also a static path, so "connector" and "static" may be one cause: discharge into
+  the camera's USB lines while handling the robot.
 - **Hardware changes (2026-11-28 afternoon):** a second ferrite bead on the camera USB cable,
   and the connector glued more securely. Validation: `./match-log` at the end of every
   session; pass = no `usb 1-1: reset` / `error -71` / `disconnect` lines over several
