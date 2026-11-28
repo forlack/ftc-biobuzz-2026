@@ -74,6 +74,8 @@ public class FieldCentricJava extends LinearOpMode {
     private final Button redAllianceButton     = buttons.add(() -> operate.b && operate.dpad_right);              // B + D-pad right: alliance RED
 
     private final AimController aim = new AimController();
+    /** The hive's distance last seen during this aim hold, inches; NaN when not aiming. */
+    private double aimDistanceIn = Double.NaN;
     private RobotSettings settings;
     private long lastLoop;
 
@@ -234,6 +236,15 @@ public class FieldCentricJava extends LinearOpMode {
             Flywheels.FLYWHEELS_ON = !Flywheels.FLYWHEELS_ON;
         }
         robot.flywheels.set(Flywheels.FLYWHEELS_ON);
+        // While aim is held, the flywheels follow the hive's distance (the last one seen during
+        // this hold, so a flicker doesn't change the speed); otherwise their fixed RPMs.
+        HiveFinder.Sighting hive = robot.vision.hive();
+        if (!aimRequested()) {
+            aimDistanceIn = Double.NaN;
+        } else if (hive != null) {
+            aimDistanceIn = hive.range;
+        }
+        robot.flywheels.aimDistance(aimDistanceIn);
 
         robot.update();
     }

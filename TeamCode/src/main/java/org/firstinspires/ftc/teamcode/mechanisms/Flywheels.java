@@ -46,6 +46,21 @@ public class Flywheels implements Mechanism {
     public static double NECTAR_FLYWHEEL_I = 0;
     public static double NECTAR_FLYWHEEL_D = 0;
 
+    // Distance shots: while aim is held and the camera sees our hive, both targets follow
+    // its distance (Vision's `Hive X distance in`, across the floor) along a straight line
+    // through a NEAR and a FAR point, held at the end values outside them. Otherwise, and
+    // with this off, the RPMs above.
+    /** On: RPMs follow the hive distance while aiming. Off: the fixed RPMs above. */
+    public static boolean DISTANCE_RPM_ON = false;
+    /** The near point's distance, inches (as `Hive X distance in` shows it). */
+    public static double NEAR_IN = 48;
+    /** The far point's distance, inches. Must be more than NEAR_IN. */
+    public static double FAR_IN = 96;
+    public static double POLLEN_NEAR_RPM = 3400;
+    public static double POLLEN_FAR_RPM = 3400;
+    public static double NECTAR_NEAR_RPM = 3650;
+    public static double NECTAR_FAR_RPM = 3650;
+
     private final VelocityMotor pollen, nectar;
     private final CRServo transportPollen, transportNectar;
     private final DoubleSupplier batteryVolts;
@@ -53,6 +68,7 @@ public class Flywheels implements Mechanism {
     private boolean on;
     private double pollenF = POLLEN_FLYWHEEL_F;
     private double nectarF = NECTAR_FLYWHEEL_F;
+    private double distanceIn = Double.NaN;
 
     /** {@code batteryVolts}: the battery now (Robot reads it), for the voltage-compensated F. */
     public Flywheels(HardwareMap hardwareMap, DoubleSupplier batteryVolts) {
@@ -84,6 +100,21 @@ public class Flywheels implements Mechanism {
         return on;
     }
 
+    /** The hive's distance to shoot from, inches; NaN for none (the fixed RPMs). */
+    public void aimDistance(double inches) {
+        distanceIn = inches;
+    }
+
+    /** A wheel's target: the fixed RPM, or the distance line (see DISTANCE_RPM_ON). */
+    private double targetRpm(double fixedRpm, double nearRpm, double farRpm) {
+        if (!DISTANCE_RPM_ON || !Double.isFinite(distanceIn) || FAR_IN <= NEAR_IN) {
+            return fixedRpm;
+        }
+        double along = (distanceIn - NEAR_IN) / (FAR_IN - NEAR_IN);
+        along = Math.max(0, Math.min(1, along));
+        return nearRpm + along * (farRpm - nearRpm);
+    }
+
     /** Both wheels within VelocityMotor.RPM_TOLERANCE of their targets (reads both speeds). */
     @AutoFunction(name = "flywheelsReady")
     public boolean ready() {
@@ -112,8 +143,8 @@ public class Flywheels implements Mechanism {
                 || NECTAR_FLYWHEEL_D != nectar.getD() || nectarF != nectar.getF()) {
             nectar.setPIDF(NECTAR_FLYWHEEL_P, NECTAR_FLYWHEEL_I, NECTAR_FLYWHEEL_D, nectarF);
         }
-        pollen.setTargetRPM(on ? POLLEN_FLYWHEEL_RPM : 0);
-        nectar.setTargetRPM(on ? NECTAR_FLYWHEEL_RPM : 0);
+        pollen.setTargetRPM(on ? targetRpm(POLLEN_FLYWHEEL_RPM, POLLEN_NEAR_RPM, POLLEN_FAR_RPM) : 0);
+        nectar.setTargetRPM(on ? targetRpm(NECTAR_FLYWHEEL_RPM, NECTAR_NEAR_RPM, NECTAR_FAR_RPM) : 0);
         transportPollen.setPower(on ? 1 : 0);
         transportNectar.setPower(on ? 1 : 0);
     }
@@ -137,5 +168,8 @@ public class Flywheels implements Mechanism {
         Dash.put("Pollen target", pollen.getTargetRPM());
         Dash.put("Nectar RPM", nectarRpm);
         Dash.put("Nectar target", nectar.getTargetRPM());
+        if (Double.isFinite(distanceIn)) {
+            Dash.put("Flywheel distance in", distanceIn);
+        }
     }
 }
