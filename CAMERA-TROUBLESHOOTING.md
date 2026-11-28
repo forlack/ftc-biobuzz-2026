@@ -108,6 +108,16 @@ Logs: `logs/2026-11-28/` (gitignored).
   12:09:10 still 0 FPS (**Restart Robot does not recover it**). Hard reboot 12:09:45 fixed it.
   The logged wiggle tests right after (12:11-12:12: middle of cable, camera connector, pull)
   showed no kernel USB events and no dropout. Intermittent, as a marginal connector would be.
+- **Connector wiggle reproduced it with the kernel log (12:31, `logs/2026-11-28/ftc-match-20261128-123241`).**
+  Teleop STOP 12:31:17; wiggling the camera's connectors while idle: kernel `usb 1-1: reset
+  high-speed USB device number 2` (~12:31:20), then (~12:31:31) `reset`, `Device not responding
+  to set address` x2, **`device not accepting address 2, error -71`** (EPROTO: the camera did
+  not answer during re-enumeration, a signal/contact failure), `reset`, `xhci_drop_endpoint
+  called with disabled ep`. INIT 12:32:29: STREAMING, 0 FPS, our close hung. Same signature as
+  the 11:44 carry event (`reset` then `xhci_drop_endpoint called with disabled ep`). **Cause
+  confirmed: an intermittent connection in the camera's USB connectors/cable**; moving the
+  robot flexes it. The resets happen while idle because a contact glitch drops the link and
+  the host resets the device; the camera is left wedged until its power is cut.
 - **Not yet tested:** unplugging the camera (dead-camera close + STOP); whether unplugging and
   replugging the camera (cuts its power) recovers a dead camera faster than a hard reboot.
 
