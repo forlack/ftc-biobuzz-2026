@@ -532,8 +532,8 @@ try {
   await b.eval(`(() => { const i = document.querySelector('[data-key="Flywheels.POLLEN_FLYWHEEL_RPM"]');
     i.value = '1234'; i.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   await b.waitFor(`document.querySelectorAll('#settings .dot.unsaved').length === 1 && document.querySelector('[data-undo="Flywheels.POLLEN_FLYWHEEL_RPM"]')`);
-  check((await b.eval(`document.querySelector('[data-key="Flywheels.POLLEN_FLYWHEEL_RPM"]').closest('.setting-row').querySelector('small').textContent`)) === 'code default 3400 · robot.json: 3000',
-    'each setting shows its code default and what robot.json sets instead');
+  check((await b.eval(`document.querySelector('[data-key="Flywheels.POLLEN_FLYWHEEL_RPM"]').closest('.setting-row').querySelector('small')`)) === null,
+    'settings show no code default (robot.json is the source of truth)');
   await b.eval(`document.querySelector('[data-undo="Flywheels.POLLEN_FLYWHEEL_RPM"]').click()`);
   await b.waitFor(`document.querySelector('[data-key="Flywheels.POLLEN_FLYWHEEL_RPM"]').value === '3000' && document.querySelectorAll('#settings .dot.unsaved').length === 0`);
   check(true, 'the undo button next to a yellow value puts back the saved value (3000)');

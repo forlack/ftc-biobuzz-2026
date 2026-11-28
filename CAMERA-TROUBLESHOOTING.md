@@ -129,6 +129,15 @@ Logs: `logs/2026-11-28/` (gitignored).
   camera's power); unconfirmed.
 - **Long wiggle test after that (12:37-12:40), idle and streaming, 10 INITs: no kernel USB
   events, no dropout.** Intermittent: the connection may have reseated after the replug.
+- **Static spark killed the camera (13:02, `logs/2026-11-28/ftc-match-20261128-130609`).**
+  Teleop ran 12:50:48-13:02:13 with the camera streaming normally to the end. Someone
+  touched the robot and got a big static spark; kernel: one `usb 1-1: reset high-speed USB
+  device number 4` (kernel clock ~1658.8 s; after STOP, mapping its clock to the wall
+  clock is uncertain by ~15-25 s), nothing else. INIT 13:02:25: STREAMING, 0 FPS, our close
+  hung. **Static discharge is a confirmed trigger.** Team suspects part of the chassis floats
+  electrically (3D-printed parts between metal sections), so it charges separately and
+  discharges near the camera. Next: continuity-check every metal section to the main frame,
+  bond floating sections with wire, REV resistive grounding strap.
 - **Hardware changes (2026-11-28 afternoon):** a second ferrite bead on the camera USB cable,
   and the connector glued more securely. Validation: `./match-log` at the end of every
   session; pass = no `usb 1-1: reset` / `error -71` / `disconnect` lines over several

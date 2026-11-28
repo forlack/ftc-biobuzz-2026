@@ -249,13 +249,10 @@ export class TuneTab {
           title="Undo: back to the saved value (${escapeHtml(format(savedValue))})">↶</button>
         <span class="dot unsaved" title="Changed on the robot but not saved: press Save to robot to keep it"></span></span>`;
     }
-    // The code's value, and what robot.json sets instead (robot.json wins at every INIT).
-    const inFileDiffers = item.saved && item.inFile !== null && !same(item.inFile, item.default);
     const starred = this.favorites.has(key);
     row.innerHTML = `<button class="star${starred ? ' on' : ''}" data-star="${escapeHtml(key)}" aria-pressed="${starred}"
         title="${starred ? 'Favorite: click to unstar' : 'Click to star (shared by every browser)'}">${starred ? '★' : '☆'}</button>
-      <div class="setting-name" title="${escapeHtml(key)}">${escapeHtml(item.name)}
-        <small>code default ${escapeHtml(format(item.default))}${inFileDiffers ? ` · robot.json: ${escapeHtml(format(item.inFile))}` : ''}</small></div>
+      <div class="setting-name" title="${escapeHtml(key)}">${escapeHtml(item.name)}</div>
       <div class="control"></div>${tag}`;
     row.querySelector('[data-star]').addEventListener('click', () => this.toggleFavorite(key));
     const undo = row.querySelector('[data-undo]');
@@ -268,7 +265,9 @@ export class TuneTab {
         `<option value="${escapeHtml(r)}" ${r === item.value ? 'selected' : ''}>${escapeHtml(r)}${
           (this.routes || []).includes(r) ? '' : ' (missing)'}</option>`).join('')}</select>`;
       control.querySelector('select').addEventListener('change', (event) => this.set(item, event.target.value));
-      row.querySelector('.setting-name small').textContent = 'the auton that runs at INIT (autos/' + item.value + '.json)';
+      const hint = document.createElement('small');
+      hint.textContent = 'the auton that runs at INIT (autos/' + item.value + '.json)';
+      row.querySelector('.setting-name').appendChild(hint);
     } else if (CHOICES[key]) {
       // A setting with a few fixed values (Alliance RED / BLUE, ...): a dropdown.
       const choices = [...new Set([...CHOICES[key], item.value])];

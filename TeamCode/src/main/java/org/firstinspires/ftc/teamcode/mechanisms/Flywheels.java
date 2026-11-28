@@ -47,19 +47,25 @@ public class Flywheels implements Mechanism {
     public static double NECTAR_FLYWHEEL_D = 0;
 
     // Distance shots: while aim is held and the camera sees our hive, both targets follow
-    // its distance (Vision's `Hive X distance in`, across the floor) along a straight line
-    // through a NEAR and a FAR point, held at the end values outside them. Otherwise, and
-    // with this off, the RPMs above.
+    // its distance (Vision's `Hive X distance in`, across the floor) along the straight line
+    // through a NEAR and a FAR point, continued past them for closer and farther shots, and
+    // kept between DISTANCE_RPM_MIN and DISTANCE_RPM_MAX. Otherwise, and with this off, the
+    // fixed RPMs above. Points measured 2026-11-28: sweet spot 40.2 in at 3400 / 3500, and
+    // 52.2 in at +100 each (about 8.3 RPM per inch).
     /** On: RPMs follow the hive distance while aiming. Off: the fixed RPMs above. */
-    public static boolean DISTANCE_RPM_ON = false;
+    public static boolean DISTANCE_RPM_ON = true;
     /** The near point's distance, inches (as `Hive X distance in` shows it). */
-    public static double NEAR_IN = 48;
+    public static double NEAR_IN = 40.2;
     /** The far point's distance, inches. Must be more than NEAR_IN. */
-    public static double FAR_IN = 96;
+    public static double FAR_IN = 52.2;
     public static double POLLEN_NEAR_RPM = 3400;
-    public static double POLLEN_FAR_RPM = 3400;
-    public static double NECTAR_NEAR_RPM = 3650;
-    public static double NECTAR_FAR_RPM = 3650;
+    public static double POLLEN_FAR_RPM = 3500;
+    public static double NECTAR_NEAR_RPM = 3500;
+    public static double NECTAR_FAR_RPM = 3600;
+    /** The distance line never asks for less than this, RPM. */
+    public static double DISTANCE_RPM_MIN = 3000;
+    /** The distance line never asks for more than this, RPM (a misread distance can't overspeed). */
+    public static double DISTANCE_RPM_MAX = 4500;
 
     private final VelocityMotor pollen, nectar;
     private final CRServo transportPollen, transportNectar;
@@ -111,8 +117,8 @@ public class Flywheels implements Mechanism {
             return fixedRpm;
         }
         double along = (distanceIn - NEAR_IN) / (FAR_IN - NEAR_IN);
-        along = Math.max(0, Math.min(1, along));
-        return nearRpm + along * (farRpm - nearRpm);
+        double rpm = nearRpm + along * (farRpm - nearRpm);
+        return Math.max(DISTANCE_RPM_MIN, Math.min(DISTANCE_RPM_MAX, rpm));
     }
 
     /** Both wheels within VelocityMotor.RPM_TOLERANCE of their targets (reads both speeds). */

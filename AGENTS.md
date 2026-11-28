@@ -8,14 +8,19 @@ Last updated: 2026-11-28
 
 ## Distance-based flywheel RPM (2026-11-28, built, not on the robot yet)
 
-`Flywheels.DISTANCE_RPM_ON` (default off) + `NEAR_IN`/`FAR_IN` and `POLLEN_/NECTAR_NEAR_RPM`
+Tune tab no longer shows "code default" / "robot.json:" under each setting (user: robot.json
+on the robot is the source of truth).
+
+`Flywheels.DISTANCE_RPM_ON` (default on since the 2026-11-28 points) + `NEAR_IN`/`FAR_IN` and `POLLEN_/NECTAR_NEAR_RPM`
 / `_FAR_RPM` on the Tune tab: while aim is held (teleop `aimRequested()`) and the hive is
 seen, both targets follow a straight line through the near and far points by the hive's
-floor distance (`Hive X distance in`, = HiveFinder range), held at the end values outside
-them. Teleop keeps the last distance seen during the hold (a flicker doesn't change the
-speed); release -> fixed RPMs (user's choice; a shot gate on flywheel speed can come later).
-User is measuring 3-5 rows of distance / pollen RPM / nectar RPM; fit a line and enter the
-two end points. Range depends on the unmeasured camera mount settings (height 10, pitch 30):
+floor distance (`Hive X distance in`, = HiveFinder range), extrapolated past them, capped at
+`DISTANCE_RPM_MIN`/`MAX` (3000/4500). Points (user, 2026-11-28): 40.2 in -> pollen 3400 /
+nectar 3500 (the robot's fixed RPMs; code defaults differ, robot.json wins), 52.2 in -> 3500 /
+3600; shots are sensitive to RPM. Teleop keeps the last distance seen during the hold (a
+flicker doesn't change the speed); release -> fixed RPMs (user's choice; a shot gate on
+flywheel speed can come later). Only 40-52 in is measured: farther is extrapolated. Range
+depends on the unmeasured camera mount settings (height 10, pitch 30):
 re-measure the points if the mount or those settings change. Dashboard: `Flywheel distance in`.
 
 ## Vision back on, staged (2026-11-28)
@@ -52,7 +57,7 @@ disabled by hub (EMI?)`, camera USB disconnect, re-enumerated in 0.2 s, SDK
 UsbResiliantWebcam resumed streaming in ~1 s** (lights white ~1 s, no crash, 4 s close did
 not trigger). Points at static discharge or connector shock for the 11-14 freeze. Next:
 camera cable strain relief, ferrite, REV grounding strap; the unplug test is still pending.
-Team added foam support (shock padding) that day.
+Team added foam support (shock padding) that day. **13:02: a big static spark touching the robot -> one kernel `usb 1-1: reset` -> dead camera at the next INIT: static is a confirmed trigger.** Suspect a floating chassis section (3D-printed parts between metal); continuity-check and bond it, add the REV grounding strap.
 **Dead camera reproduced 11:45 (kernel log intact):** robot idle and carried table -> field,
 kernel reset the camera USB twice, next INIT STREAMING 0 FPS, our close hung, STOP -> app
 restart, hard reboot needed. Dead camera = USB resets while handled/moved (static or cable
