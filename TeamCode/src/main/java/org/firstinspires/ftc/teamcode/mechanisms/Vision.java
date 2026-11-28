@@ -55,6 +55,19 @@ public class Vision implements Mechanism {
     /** Camera pictures a second for the dashboard's Live tab, while someone watches it. */
     public static double CAMERA_FEED_FPS = 10;
     /**
+     * On: the camera streams all the time, but AprilTag detection runs only while the teleop
+     * asks for aim (setAiming), so the aim lights stay off otherwise. Off: detection runs on
+     * every frame, as before 2026-11-28.
+     */
+    public static boolean DETECT_ONLY_WHEN_AIMING = true;
+    /**
+     * No frame for this many seconds (counting from the camera's start): close the dead camera
+     * ourselves, in the background, during the match. Otherwise the SDK closes it at STOP, and
+     * on 2026-11-14 that froze the Driver Station and restarted the robot (twice). 0 = never.
+     * The camera normally starts in 1.2-2.0 s.
+     */
+    public static double CLOSE_DEAD_CAMERA_SECONDS = 4;
+    /**
      * Which of our HIVE's two CELLS to aim at: ANY (whichever is up), SCORING (away from the
      * audience) or AUDIENCE.
      */
@@ -115,7 +128,9 @@ public class Vision implements Mechanism {
     private volatile VisionPortal portal;
     private volatile AprilTagProcessor tags;
     private volatile String problem = "";
-    private long lastFrameNanos;
+    private long openedNanos;
+    private boolean deadClosed;
+    private long lastDetectionNanos;   // last new AprilTag result
 
     private final HiveFinder finder = new HiveFinder();
     private final List<HiveFinder.Sighting> sightings = new ArrayList<>();
@@ -207,6 +222,11 @@ public class Vision implements Mechanism {
                     .setLensIntrinsics(545.584, 545.584, 350.588, 223.150)
                     .setTagLibrary(AprilTagGameDatabase.getBioBuzzTagLibrary())
                     .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
+                    // One thread, not the SDK's 3: the AprilTag library inside SDK 12.0 has a
+                    // worker-thread race (fixed upstream 2024-06-24, after the copy the SDK
+                    // bundles) that matches our 2026-11-14 crash. With one thread there are no
+                    // workers. See CAMERA-TROUBLESHOOTING.md.
+                    .setNumThreads(1)
                     .build();
         }
         return sharedTags;
@@ -221,6 +241,7 @@ public class Vision implements Mechanism {
         try {
             tags = sharedTags();
             tags.getFreshDetections();   // drop the last session's leftover result
+            SharedProcessor.detecting = !DETECT_ONLY_WHEN_AIMING;
             portal = new VisionPortal.Builder()
                     .setCamera(camera)
                     .setCameraResolution(new Size(640, 480))
@@ -230,6 +251,7 @@ public class Vision implements Mechanism {
                     .enableLiveView(false)
                     .addProcessor(SharedProcessor.next(tags))   // not tags itself: see SharedProcessor
                     .build();
+            openedNanos = System.nanoTime();
         } catch (RuntimeException error) {
             // A camera that will not start must never stop the OpMode.
             tags = null;
@@ -248,6 +270,23 @@ public class Vision implements Mechanism {
         }
     }
 
+    /**
+     * Call every loop, before update(): true while the drivers ask for aim. With
+     * DETECT_ONLY_WHEN_AIMING, AprilTag detection runs only then.
+     */
+    public void setAiming(boolean aiming) {
+        boolean on = aiming || !DETECT_ONLY_WHEN_AIMING;
+        if (on && !SharedProcessor.detecting && tags != null) {
+            tags.getFreshDetections();   // drop the result from before detection was paused
+        }
+        SharedProcessor.detecting = on;
+    }
+
+    /** AprilTag detection is running (see setAiming). */
+    public boolean detecting() {
+        return SharedProcessor.detecting;
+    }
+
     /** The hive to aim at is in view (our color, the right kind, up). */
     @AutoFunction(name = "hiveSeen", label = "hive seen", help = "The camera sees our alliance's hive (up).")
     public boolean seen() {
@@ -264,10 +303,12 @@ public class Vision implements Mechanism {
 
     /** False when the camera is off, failed to start, or has sent no frame for a second. */
     public boolean working() {
-        if (closed || lastFrameNanos == 0) {
+        long frame = SharedProcessor.lastFrameNanos();
+        if (closed || tags == null || portal == null || frame == 0
+                || portal.getCameraState() != VisionPortal.CameraState.STREAMING) {
             return false;
         }
-        return System.nanoTime() - lastFrameNanos < CAMERA_DEAD_NANOS;
+        return System.nanoTime() - frame < CAMERA_DEAD_NANOS;
     }
 
     private long nextDiagnostic;
@@ -276,25 +317,54 @@ public class Vision implements Mechanism {
     public void update() {
         if (closed) return;
         long now = System.nanoTime();
+        closeIfDead(now);
         if (now >= nextDiagnostic) {
             nextDiagnostic = now + 1_000_000_000L;
             CameraFeed.report(portal == null ? "unavailable" : portal.getCameraState().name(),
                     portal == null ? 0 : portal.getFps(), CAMERA_FEED_ON, problem);
         }
         if (tags == null || portal == null || portal.getCameraState() != VisionPortal.CameraState.STREAMING) {
-            lastFrameNanos = 0;
+            lastDetectionNanos = 0;
             pickHive(Collections.emptyList());   // a stopped camera must not leave an old target
+            return;
+        }
+        if (!SharedProcessor.detecting) {
+            lastDetectionNanos = 0;
+            pickHive(Collections.emptyList());   // detection paused: no target
+            if (CAMERA_FEED_ON && CameraFeed.wanted()) {
+                grabPicture();
+            }
             return;
         }
         List<AprilTagDetection> fresh = tags.getFreshDetections();   // null: no new frame since last time
         if (fresh != null) {
-            lastFrameNanos = now;
+            lastDetectionNanos = now;
             pickHive(fresh);
-        } else if (now - lastFrameNanos > FRAME_TIMEOUT_NANOS) {
+        } else if (now - lastDetectionNanos > FRAME_TIMEOUT_NANOS) {
             pickHive(Collections.emptyList());   // frames stopped coming: the last target is stale
         }
         if (CAMERA_FEED_ON && CameraFeed.wanted()) {
             grabPicture();
+        }
+    }
+
+    /** See CLOSE_DEAD_CAMERA_SECONDS. Closes on its own thread, so it never blocks the loop. */
+    private void closeIfDead(long now) {
+        if (portal == null || deadClosed || CLOSE_DEAD_CAMERA_SECONDS <= 0) {
+            return;
+        }
+        long lastSign = Math.max(SharedProcessor.lastFrameNanos(), openedNanos);
+        if (now - lastSign < (long) (CLOSE_DEAD_CAMERA_SECONDS * 1e9)) {
+            return;
+        }
+        deadClosed = true;
+        problem = "no frames for " + CLOSE_DEAD_CAMERA_SECONDS + " s (" + portal.getCameraState()
+                + "): camera closed. INIT again to retry";
+        RobotDiagnostics.warn("Camera", problem);
+        synchronized (CAMERA_LOCK) {
+            if (portal == lastPortal) {
+                closeLast();
+            }
         }
     }
 
@@ -345,18 +415,20 @@ public class Vision implements Mechanism {
         telemetry.addData("Hive X distance in", hive == null ? "--" : Math.round(hive.range * 10) / 10.0);
         telemetry.addData("Hive Y height in", hive == null ? "--" : Math.round(hive.height * 10) / 10.0);
         // For the drive team: wait for STREAMING before pressing STOP.
-        telemetry.addData("Camera", portal == null ? (problem.isEmpty() ? "off" : problem) : portal.getCameraState().name());
+        telemetry.addData("Camera", portal == null || deadClosed ? (problem.isEmpty() ? "off" : problem)
+                : portal.getCameraState().name());
         if (tags == null) {
             telemetry.addData("Hive", "no camera");
             Dash.put("Hive problem", problem);
             return;
         }
-        telemetry.addData("Hive", finder.shortLine());
+        telemetry.addData("Hive", SharedProcessor.detecting ? finder.shortLine() : "not looking (hold aim)");
         // Camera health, for the Live tab's charts: frames processed a second, and how long
         // since the last new one (it climbs when frames stall).
         Dash.put("Camera FPS", portal.getFps());
-        if (lastFrameNanos != 0) {
-            Dash.put("Camera frame age ms", (System.nanoTime() - lastFrameNanos) / 1e6);
+        long frame = SharedProcessor.lastFrameNanos();
+        if (frame != 0) {
+            Dash.put("Camera frame age ms", (System.nanoTime() - frame) / 1e6);
         }
         if (hive != null) {
             Dash.put("Hive bearing deg", hive.bearing);

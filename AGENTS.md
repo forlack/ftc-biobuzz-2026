@@ -2,9 +2,44 @@
 
 Living context for this workspace. Update as things change.
 
-Last updated: 2026-11-14
+Last updated: 2026-11-28
 
 ---
+
+## Vision back on, staged (2026-11-28)
+
+Vision-off trial result (user): **2 hours reliable with `VISION_ON = false`** (camera still
+plugged in), so the trouble is camera streaming / AprilTag, not general wiring. Three
+changes built (both builds pass), deployed by the user for a pit test:
+1. **`setNumThreads(1)`** on the shared AprilTagProcessor: no worker threads, so the
+   apriltag workerpool race (problem 3 below) cannot happen. Check Camera FPS while aiming.
+2. **Detection only while aiming** (`Vision.DETECT_ONLY_WHEN_AIMING`, default true): the
+   camera streams all the time, `SharedProcessor` times every frame but passes it to
+   AprilTag only while teleop's `aimRequested()` (operator Y, RB, force shoot) is held, INIT
+   and PLAY (`Vision.setAiming`, called each loop before `update()`). Aim lights: **off** =
+   camera fine, not aiming; red/green while aiming; white = no frame for 1 s (frame timing
+   works with detection off). DS `Hive`: "not looking (hold aim)". Switch off on the Tune tab
+   (re-INIT) for full-time detection. Opening the camera only when aiming was rejected:
+   start takes 1.2-2.0 s (median 1.4 s, 233 INITs) and open/close is where failures happen.
+3. **Dead camera closed during the match** (`Vision.CLOSE_DEAD_CAMERA_SECONDS`, default 4,
+   0 = off): no frame for 4 s from camera start -> our background close, so the SDK's close at
+   STOP has nothing dead to close (on 11-14 the log went silent right after our OpMode exited
+   at STOP, then the app restarted ~12 s later, twice). DS Camera line says "camera closed.
+   INIT again to retry". Unproven: if that close hangs inside the SDK, STOP may still wait.
+Also undeployed until now: the leak fix (a36c598) and battery logging.
+Test plan (user runs, `./camera-log` throughout): 20 INIT/STOP + `heap` (native flat);
+aim/lights/FPS; unplug the camera while streaming in INIT and PLAY (white within ~4 s, STOP
+must not freeze, replug + INIT recovers); long vision-on practice incl. the queue sequence.
+`./match-log` after every match. Fallbacks: Tune switches above; `VISION_ON = false`.
+On "is it us": no data on other teams; don't claim we use vision more than others.
+**Results 2026-11-28 (deployed):** leak fixed (17 INITs, native flat 50-56 MB). Camera
+~120 FPS with detection off, ~30 FPS while aiming. A dying battery (6.4 V) killed servo
+power, so the aim lights went dark: not a camera fault. **Wall hit -> kernel `port 1
+disabled by hub (EMI?)`, camera USB disconnect, re-enumerated in 0.2 s, SDK
+UsbResiliantWebcam resumed streaming in ~1 s** (lights white ~1 s, no crash, 4 s close did
+not trigger). Points at static discharge or connector shock for the 11-14 freeze. Next:
+camera cable strain relief, ferrite, REV grounding strap; the unplug test is still pending.
+Team added foam support (shock padding) that day.
 
 ## Competition 2026-11-14: three separate problems; running with vision off
 

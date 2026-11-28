@@ -17,9 +17,17 @@ import org.opencv.core.Mat;
  *
  * Only the newest pass-through is live: an older portal that is still finishing a frame gets
  * nothing, so two camera sessions never use the shared processor at once.
+ *
+ * It also notes when each frame arrives, and passes frames on to AprilTag only while
+ * {@link #detecting} is on: Vision can then tell a live camera from a dead one even while
+ * detection is off.
  */
 final class SharedProcessor implements VisionProcessor {
     private static volatile SharedProcessor newest;
+    /** Off: frames still arrive (and are timed) but AprilTag detection is skipped. */
+    static volatile boolean detecting = true;
+    /** System.nanoTime() of the newest portal's last frame; 0 before its first. */
+    private static volatile long lastFrameNanos;
 
     private final VisionProcessor shared;
 
@@ -30,8 +38,14 @@ final class SharedProcessor implements VisionProcessor {
     /** A pass-through for a new portal; every earlier one stops passing frames on. */
     static SharedProcessor next(VisionProcessor shared) {
         SharedProcessor created = new SharedProcessor(shared);
+        lastFrameNanos = 0;
         newest = created;
         return created;
+    }
+
+    /** System.nanoTime() of the live portal's last frame, or 0 before its first. */
+    static long lastFrameNanos() {
+        return lastFrameNanos;
     }
 
     private boolean live() {
@@ -48,6 +62,10 @@ final class SharedProcessor implements VisionProcessor {
     @Override
     public Object processFrame(Mat frame, long captureTimeNanos) {
         if (!live()) {
+            return null;
+        }
+        lastFrameNanos = System.nanoTime();
+        if (!detecting) {
             return null;
         }
         return shared.processFrame(frame, captureTimeNanos);

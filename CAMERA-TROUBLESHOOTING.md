@@ -1,6 +1,87 @@
 # Camera failures and robot restarts — investigation log
 
-Updated 2026-11-14. Team 24621 Total Chaos.
+Updated 2026-11-28. Team 24621 Total Chaos.
+
+## 2026-11-28: vision-off trial passed; vision back on in stages
+
+**Result:** 2 hours of practice with `VISION_ON = false` (camera still plugged in, robot
+banged around) with no glitches. With the camera merely connected nothing failed, so the
+camera stream and/or AprilTag processing is the common factor. The wall-hit freeze was a
+single event, so a power glitch is less likely but not ruled out.
+
+**Changes built 2026-11-28** (all in `mechanisms/Vision.java`, `SharedProcessor.java`,
+`FieldCentricJava.java`; each has a Tune switch to back it out without a rebuild):
+
+| Change | Why | Switch |
+|---|---|---|
+| AprilTag on 1 thread (`setNumThreads(1)`, SDK default 3) | Removes the worker pool, so the upstream workerpool race (problem 3) cannot run | none (code) |
+| Detection only while aim is held (operator Y, right bumper, force shoot); camera keeps streaming | Detection runs seconds per match instead of all of it: far fewer chances for any native AprilTag fault, less CPU | `Vision.DETECT_ONLY_WHEN_AIMING` (true) |
+| Close a dead camera ourselves: no frame for 4 s from camera start | So the SDK's close at STOP finds no dead camera (problem 2's STOP freeze) | `Vision.CLOSE_DEAD_CAMERA_SECONDS` (4; 0 = off) |
+
+Aim lights now: **off** = camera fine, not aiming; **red / green** while aiming = hive not
+seen / seen; **white** = no frame for 1 s (frames are timed even with detection off).
+Driver Station `Hive` says "not looking (hold aim)" when not aiming; after a dead-camera
+close, `Camera` says "no frames for 4 s ...: camera closed. INIT again to retry".
+
+**Camera start time** (INIT to STREAMING, our events log, 233 teleop INITs): min 1.2 s,
+median 1.4 s, 90% under 1.5 s, max 2.0 s. Opening the camera only when aiming was rejected:
+the wait per press, and every open/close is where our failures have happened.
+
+**STOP freeze evidence (11-14, match 1):** `received command: CMD_INIT_OP_MODE $Stop$Robot$`
+12:00:32.686, our `runOpModeMethod exited` 12:00:32.717, `terminating 'OpModeThread'`
+12:00:32.718, then **no log lines at all** until the new app process at 12:00:44.357 (the
+RC sets a 20 s alive-notification timeout with the OS). No stack trace was captured. The
+background close is a best effort: if closing a dead camera hangs inside EasyOpenCV/libuvc,
+the SDK's own close at STOP may still wait on it.
+
+**Test plan** (`./camera-log` running throughout; `./match-log` after every match):
+1. STOP on the DS, deploy, power-cycle. `heap` + Enter as a baseline.
+2. Leak: 20 x (INIT Field Centric, wait for STREAMING, STOP), then `heap`. Pass: native
+   memory roughly flat (before the fix: ~28 MB per INIT).
+3. Aim: lights off until Y; Y facing the hive -> green and it aims; release -> off. RB and
+   force shoot aim too. Camera FPS ~45-55 while aiming (1 thread keeps up).
+4. Dead camera, in INIT and in PLAY: unplug while streaming -> white and "camera closed"
+   within ~4 s; STOP -> no DS freeze, no restart; replug + INIT -> camera back.
+5. Long vision-on practice with hits, including the competition sequence (short teleop
+   INIT, minutes idle, auton, teleop).
+If something fails: `DETECT_ONLY_WHEN_AIMING` off isolates change 2; `VISION_ON = false`
+stays the competition fallback.
+
+### Pit and practice results (2026-11-28, new build)
+
+Logs: `logs/2026-11-28/` (gitignored).
+
+- **Memory leak fixed (robot-verified).** 17 INIT/STOP cycles (11:11-11:12): native memory
+  between sessions 7 MB before the first camera INIT, then flat at 50-56 MB (the one shared
+  detector), no upward trend; heap dump 44 MB. Before the fix: +28-40 MB per INIT.
+- **Camera rate:** with detection off the camera runs at ~120 FPS (detection used to hold it
+  to 45-55); while aiming, 1-thread detection gives ~30 FPS. App CPU ~155% of a core while
+  driving, ~175% while aiming. Side effect: ~2.4x more MJPEG decodes per second than before
+  (one libturbojpeg crash was seen 2026-10-31); watch for it. Unexplained: two 3-4 s
+  bursts at ~365% CPU while aiming (11:17:50, 11:23:27), nothing in logcat.
+- **Dying battery (11:19):** 12.3 V at rest, 10-11 V driving, collapsing to 6.4 V; at 7.2 V
+  the Control Hub reported "battery too low to run motors and servos". The aim lights run on
+  servo power, so they went dark: looked like a camera dropout, but the camera streamed
+  ~120 FPS throughout. Battery to be load-tested/retired. (`batteryMinV` logging now works.)
+- **Wall hit -> camera USB dropout, recovered in ~1 s (11:24:32, fresh battery).** Kernel:
+  `hub 1-0:1.0: port 1 disabled by hub (EMI?), re-enabling...`, `usb 1-1: USB disconnect`,
+  camera re-enumerated 0.22 s later. SDK: `UsbResiliantWebcam` detach -> reopen, `successfully
+  started streaming` at 11:24:33.08. Aim lights white for ~1 s (correct); the 4 s dead-camera
+  close did not trigger (correct); no hub, IMU or Pinpoint errors; aiming worked afterwards.
+  First wall-hit USB dropout caught with the kernel log intact. "(EMI?)" is the kernel's
+  generic guess for a link that dropped unexpectedly: static discharge at the wall (robot
+  charged by driving on foam tiles) or a connector losing contact under the shock. Same kind
+  of event as the 11-14 wall-hit hub freeze, but mild. The team added foam support (shock
+  padding) earlier that day, which may help.
+  Why no crash this time: the kernel re-enabled the port by itself, and the SDK's resilient
+  webcam handles a detach/reattach during streaming. On 11-14 (Linux 3.10 kernel) the hub
+  froze outright; whether that was a harder discharge, a different failure path, or a
+  power glitch is unknown.
+  Hardware next: zip-tie the camera cable near both plugs, short good cable, ferrite on the
+  camera USB cable away from motor wires, REV resistive grounding strap (REV-31-1269,
+  FTC-legal) to bleed static.
+- **Not yet tested:** unplugging the camera (dead-camera close + STOP), because the robot was
+  in use.
 
 ## 2026-11-14 competition: three separate problems
 

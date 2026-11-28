@@ -48,6 +48,8 @@ public class FieldCentricJava extends LinearOpMode {
     private static final double LIGHT_RED = (1120.0 - 600) / 1800;
     private static final double LIGHT_GREEN = (1500.0 - 600) / 1800;
     private static final double LIGHT_WHITE = (2200.0 - 600) / 1800;
+    /** Below 1100 us the light is off (goBILDA chart). */
+    private static final double LIGHT_OFF = (800.0 - 600) / 1800;
     private double lastLightPosition = -1;
 
     // Must be ABOVE the buttons -- they register themselves during construction.
@@ -99,6 +101,7 @@ public class FieldCentricJava extends LinearOpMode {
             // Pre-start controls and camera preview, without commanding any mechanisms.
             while (opModeInInit()) {
                 readGamepad();
+                robot.vision.setAiming(aimRequested());   // detection only while aim is held
                 updateAlliance();
                 robot.vision.update();
                 updateAimLights();
@@ -117,6 +120,7 @@ public class FieldCentricJava extends LinearOpMode {
 
             while (opModeIsActive()) {
                 readGamepad();
+                robot.vision.setAiming(aimRequested());   // detection only while aim is held
                 updateAlliance();
                 updateDriving();
                 updateMechanisms();
@@ -140,12 +144,14 @@ public class FieldCentricJava extends LinearOpMode {
         buttons.update();
     }
 
-    /** Target status independent of whether the operator is holding aim/shoot. */
+    /** White: camera down. Off: camera fine, aim not held (no detection). Red/green while aiming: hive not seen / seen. */
     private void updateAimLights() {
         HiveFinder.Sighting hive = robot.vision.hive(); // Already filtered for our alliance/cell.
         double position = LIGHT_RED;
         if (!robot.vision.working()) {
             position = LIGHT_WHITE; // Camera off, failed, or no frames: tell the drivers it is down.
+        } else if (!robot.vision.detecting()) {
+            position = LIGHT_OFF; // Camera fine, not looking for tags (aim not held).
         } else if (hive != null && Double.isFinite(hive.bearing)) {
             position = LIGHT_GREEN; // Current student test: green means target visible, not aligned.
         }
