@@ -3,8 +3,6 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
-import com.qualcomm.robotcore.hardware.ServoImplEx;
-import com.qualcomm.robotcore.hardware.PwmControl;
 
 import org.firstinspires.ftc.teamcode.dashboard.Dash;
 import org.firstinspires.ftc.teamcode.lib.AimController;
@@ -15,6 +13,7 @@ import org.firstinspires.ftc.teamcode.lib.DashboardTelemetry;
 import org.firstinspires.ftc.teamcode.lib.DriveDashboard;
 import org.firstinspires.ftc.teamcode.lib.MecanumDrive;
 import org.firstinspires.ftc.teamcode.lib.RobotSettings;
+import org.firstinspires.ftc.teamcode.mechanisms.AimLights;
 import org.firstinspires.ftc.teamcode.mechanisms.Flywheels;
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.Robot;
@@ -44,13 +43,7 @@ public class FieldCentricJava extends LinearOpMode {
     // goBILDA PWM RGB indicators, Control Hub servo ports 2 and 3.
     // Explicit 600–2400 us range: red 1120 us (above off threshold), green 1500 us,
     // white 2200 us (goBILDA: anything above 1900 us is solid white).
-    private ServoImplEx aimLight1, aimLight2;
-    private static final double LIGHT_RED = (1120.0 - 600) / 1800;
-    private static final double LIGHT_GREEN = (1500.0 - 600) / 1800;
-    private static final double LIGHT_WHITE = (2200.0 - 600) / 1800;
-    /** Below 1100 us the light is off (goBILDA chart). */
-    private static final double LIGHT_OFF = (800.0 - 600) / 1800;
-    private double lastLightPosition = -1;
+    private AimLights lights;
 
     // Must be ABOVE the buttons -- they register themselves during construction.
     private final Button.Group buttons = new Button.Group();
@@ -92,10 +85,7 @@ public class FieldCentricJava extends LinearOpMode {
         chassis = new MecanumDrive(hardwareMap);
         robot = new Robot(hardwareMap);
         try {
-            aimLight1 = hardwareMap.get(ServoImplEx.class, "aimLight1");
-            aimLight2 = hardwareMap.get(ServoImplEx.class, "aimLight2");
-            aimLight1.setPwmRange(new PwmControl.PwmRange(600, 2400));
-            aimLight2.setPwmRange(new PwmControl.PwmRange(600, 2400));
+            lights = new AimLights(hardwareMap);
 
             // Dashboard.
             dashboard = new DriveDashboard(chassis, telemetry);
@@ -150,22 +140,15 @@ public class FieldCentricJava extends LinearOpMode {
 
     /** White: camera down. Off: camera fine, aim not held (no detection). Red/green while aiming: hive not seen / seen. */
     private void updateAimLights() {
-        double position = LIGHT_RED;
+        double position = AimLights.RED;
         if (!robot.vision.working()) {
-            position = LIGHT_WHITE; // Camera off, failed, or no frames: tell the drivers it is down.
+            position = AimLights.WHITE; // Camera off, failed, or no frames: tell the drivers it is down.
         } else if (!robot.vision.detecting()) {
-            position = LIGHT_OFF; // Camera fine, not looking for tags (aim not held).
+            position = AimLights.OFF; // Camera fine, not looking for tags (aim not held).
         } else if (robot.vision.seenRecently()) {
-            position = LIGHT_GREEN; // Hive seen (held Vision.SEEN_HOLD_SECONDS, far tags flicker), not aligned.
+            position = AimLights.GREEN; // Hive seen (held Vision.SEEN_HOLD_SECONDS, far tags flicker), not aligned.
         }
-        // Only write on color changes, avoiding two extra hub commands every loop.
-        if (position != lastLightPosition) {
-            aimLight1.setPosition(position);
-            aimLight2.setPosition(position);
-            aimLight1.setPwmEnable();
-            aimLight2.setPwmEnable();
-            lastLightPosition = position;
-        }
+        lights.set(position);
     }
 
     private static double median(java.util.Collection<Double> values) {

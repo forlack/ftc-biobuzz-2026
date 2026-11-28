@@ -15,7 +15,9 @@ import org.firstinspires.ftc.teamcode.lib.AutoSequence;
 import org.firstinspires.ftc.teamcode.lib.RobotFiles;
 import org.firstinspires.ftc.teamcode.lib.RobotSettings;
 import org.firstinspires.ftc.teamcode.lib.AutoStepFunctions;
+import org.firstinspires.ftc.teamcode.mechanisms.AimLights;
 import org.firstinspires.ftc.teamcode.mechanisms.Robot;
+import org.firstinspires.ftc.teamcode.mechanisms.Vision;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import java.io.File;
@@ -42,6 +44,14 @@ public class PedroAutonomous extends OpMode {
 
     /** Which route file in autos/ to run, without ".json". Chosen in the dashboard or with the D-pad at INIT. */
     public static String ROUTE = "saturday";
+    /**
+     * At INIT, open the camera just long enough to see frames arrive: then the lights turn green
+     * (good to go) and the camera closes (the auton does not use it). No frames in CAMERA_CHECK_SECONDS: the
+     * lights blink red and the camera is dead, so power-cycle the robot before the match (a
+     * dead camera cannot be fixed in software, and it would restart the app at the auton's STOP).
+     */
+    public static boolean CAMERA_CHECK = true;
+    public static double CAMERA_CHECK_SECONDS = 4;
 
     private Follower follower;
     private AutoSequence auto;
@@ -54,6 +64,11 @@ public class PedroAutonomous extends OpMode {
     private long lastLoop;
 
     private Robot robot;
+    private AimLights lights;
+    private Vision cameraCheck;
+    private long cameraCheckStart;
+    /** "checking", "ok", "DEAD", or "off" (CAMERA_CHECK or Vision.VISION_ON off). */
+    private String cameraState = "off";
 
     @Override
     public void init() {
@@ -76,7 +91,41 @@ public class PedroAutonomous extends OpMode {
         robot.triggers.off();
         robot.update();
 
+        lights = new AimLights(hardwareMap);
+        if (CAMERA_CHECK && Vision.VISION_ON) {
+            cameraCheck = new Vision(hardwareMap);   // opens the camera, only to check it
+            cameraCheckStart = System.nanoTime();
+            cameraState = "checking";
+        }
+
         prepare();
+    }
+
+    /** Every INIT loop: see whether the camera sends frames, and show it on the lights. */
+    private void updateCameraCheck() {
+        long now = System.nanoTime();
+        if (cameraState.equals("checking")) {
+            cameraCheck.update();
+            if (cameraCheck.working()) {
+                cameraState = "ok";
+                cameraCheck.close();   // healthy: close it now (in the background)
+                RobotDiagnostics.info("Camera", "Auton camera check: OK");
+                showInit();
+            } else if (now - cameraCheckStart > (long) (CAMERA_CHECK_SECONDS * 1e9)) {
+                cameraState = "DEAD";
+                RobotDiagnostics.warn("Camera", "Auton camera check: no frames. Power-cycle the robot");
+                showInit();
+            }
+        }
+        if (cameraState.equals("DEAD")) {
+            lights.set((now / 250_000_000L) % 2 == 0 ? AimLights.RED : AimLights.OFF);   // blink red
+        } else if (cameraState.equals("checking")) {
+            lights.set(AimLights.WHITE);
+        } else if (cameraState.equals("ok")) {
+            lights.set(AimLights.GREEN);   // good to go
+        } else {
+            lights.set(AimLights.OFF);
+        }
     }
 
     /** Builds the sequence from the chosen auton file, autos/ROUTE.json. */
@@ -113,6 +162,7 @@ public class PedroAutonomous extends OpMode {
 
     @Override
     public void init_loop() {
+        updateCameraCheck();
         // Gamepad 1 B + D-pad up/down: deliberately select another route.
         boolean up = gamepad1.b && gamepad1.dpad_up;
         boolean down = gamepad1.b && gamepad1.dpad_down;
@@ -162,6 +212,11 @@ public class PedroAutonomous extends OpMode {
 
     private void showInit() {
         telemetry.addData("Alliance", Alliance.name() + "   (set on the Tune tab before the match)");
+        if (cameraState.equals("DEAD")) {
+            telemetry.addData("CAMERA DEAD", "power-cycle the robot before the match");
+        } else if (!cameraState.equals("off")) {
+            telemetry.addData("Camera", cameraState);
+        }
         if (problem != null) {
             telemetry.addData("ROUTE PROBLEM", problem);
             telemetry.addData("Route", ROUTE + "  (B + D-pad up/down to pick another)");
@@ -198,6 +253,10 @@ public class PedroAutonomous extends OpMode {
             return;
         }
         RobotDiagnostics.info("Autonomous", "START " + loadedRoute + ".json SHA " + loadedHash);
+        if (cameraState.equals("checking")) {
+            cameraCheck.close();   // started before the check finished
+        }
+        lights.set(cameraState.equals("DEAD") ? AimLights.RED : AimLights.OFF);
         // Intake and flywheels run the whole match.
         robot.intake.on();
         robot.flywheels.on();

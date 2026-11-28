@@ -6,6 +6,18 @@ Last updated: 2026-11-28
 
 ---
 
+## Auton INIT camera check (2026-11-28, built, not on the robot yet)
+
+`PedroAutonomous.CAMERA_CHECK` (default on, skipped if `Vision.VISION_ON` is off): auton INIT
+opens the camera only to check frames arrive. Lights: white while checking (up to
+`CAMERA_CHECK_SECONDS`, 4), then **green = good to go** (the camera is closed again in the
+background; the auton does not use it) or **blinking red = dead camera, power-cycle before the
+match** (DS: "CAMERA DEAD"). At START the lights go off (solid red if dead). Why: matches
+start with auton INIT, and every dead camera on 2026-11-28 came from a USB glitch while idle;
+a dead camera left open would restart the app at the auton's STOP, so the rule is no
+exceptions. Lights moved to `mechanisms/AimLights` (shared with teleop, tryGet).
+Dashboard e2e "bytes per loop < 250" check is noisy (229-254 on the same code).
+
 ## Distance-based flywheel RPM (2026-11-28, built, not on the robot yet)
 
 Tune tab no longer shows "code default" / "robot.json:" under each setting (user: robot.json
