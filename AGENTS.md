@@ -33,7 +33,8 @@ changes built (both builds pass), deployed by the user for a pit test:
    works with detection off). DS `Hive`: "not looking (hold aim)". Switch off on the Tune tab
    (re-INIT) for full-time detection. Opening the camera only when aiming was rejected:
    start takes 1.2-2.0 s (median 1.4 s, 233 INITs) and open/close is where failures happen.
-3. **Dead camera closed during the match** (`Vision.CLOSE_DEAD_CAMERA_SECONDS`, default 4,
+3. **Dead camera closed during the match** (**does NOT prevent the STOP restart**, robot test
+   11:45 2026-11-28: the close itself hung; kept only for its DS message) (`Vision.CLOSE_DEAD_CAMERA_SECONDS`, default 4,
    0 = off): no frame for 4 s from camera start -> our background close, so the SDK's close at
    STOP has nothing dead to close (on 11-14 the log went silent right after our OpMode exited
    at STOP, then the app restarted ~12 s later, twice). DS Camera line says "camera closed.
@@ -52,6 +53,11 @@ UsbResiliantWebcam resumed streaming in ~1 s** (lights white ~1 s, no crash, 4 s
 not trigger). Points at static discharge or connector shock for the 11-14 freeze. Next:
 camera cable strain relief, ferrite, REV grounding strap; the unplug test is still pending.
 Team added foam support (shock padding) that day.
+**Dead camera reproduced 11:45 (kernel log intact):** robot idle and carried table -> field,
+kernel reset the camera USB twice, next INIT STREAMING 0 FPS, our close hung, STOP -> app
+restart, hard reboot needed. Dead camera = USB resets while handled/moved (static or cable
+flex); only a power cycle recovers it. Procedure offered: carry powered off; on the field
+INIT teleop and check lights not white before the auton; white -> power-cycle.
 
 ## Competition 2026-11-14: three separate problems; running with vision off
 

@@ -80,6 +80,27 @@ Logs: `logs/2026-11-28/` (gitignored).
   Hardware next: zip-tie the camera cable near both plugs, short good cable, ferrite on the
   camera USB cable away from motor wires, REV resistive grounding strap (REV-31-1269,
   FTC-legal) to bleed static.
+- **Dead camera caught with the kernel log (11:37-11:47, `logs/2026-11-28/ftc-match-20261128-114844`).**
+  Teleop stopped normally 11:37:44; the robot sat idle and **was carried from the table to
+  the field** (user). Meanwhile the kernel reset the camera's USB twice (~11:44: `usb 1-1:
+  reset high-speed USB device number 3`; the second followed by `xhci_drop_endpoint called
+  with disabled ep`). Teleop INIT 11:45:09: camera opened, `successfully started streaming`,
+  **zero frames** (STREAMING, 0 FPS: the same failure as the 11-14 matches and the 11-12
+  "zombie"). Our 4 s dead-camera close fired at 11:45:13 and **hung** (CLOSING_CAMERA_DEVICE
+  for 2+ min; the robot drove normally). STOP 11:47:26: our OpMode exited, the log went
+  silent, the app restarted ~12 s later (kernel at the same moment: `Signal while waiting for
+  configure endpoint command`, `Not enough bandwidth for altsetting 0`). Restart did not
+  recover the camera: **hard reboot needed.**
+  Conclusions: (1) the dead camera follows USB resets that happen **while idle, when the
+  robot is handled/moved** (static from carrying, or cable flex), not only on wall hits; this
+  fits 11-14 (queue INIT, carried to the field, dead camera) and 11-12. (2) The
+  CLOSE_DEAD_CAMERA_SECONDS close does **not** prevent the restart at STOP: closing a dead
+  camera hangs inside the SDK whoever does it. Kept for its Driver Station message only.
+  (3) Only a power cycle recovers it; software cannot.
+  Next: hardware (cable strain relief, ferrite, grounding strap, carry the robot by the
+  frame without touching the camera/cable). Procedure: carry the robot powered off where
+  possible; on the field before the match, INIT Field Centric and check the aim lights are
+  not white (STOP, then INIT the auton); white -> power-cycle before the match.
 - **Not yet tested:** unplugging the camera (dead-camera close + STOP), because the robot was
   in use.
 
