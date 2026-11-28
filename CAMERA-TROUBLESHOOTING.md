@@ -101,8 +101,15 @@ Logs: `logs/2026-11-28/` (gitignored).
   frame without touching the camera/cable). Procedure: carry the robot powered off where
   possible; on the field before the match, INIT Field Centric and check the aim lights are
   not white (STOP, then INIT the auton); white -> power-cycle before the match.
-- **Not yet tested:** unplugging the camera (dead-camera close + STOP), because the robot was
-  in use.
+- **Shake and static tests (11:59-12:04):** no USB events, no dropout, streaming or idle.
+- **Cable wiggle reproduced it once (12:07-12:10, before `./camera-log` was started, so no
+  kernel log).** Streaming fine until STOP 12:07:47; the cable was wiggled; next INIT 12:08:17:
+  STREAMING 0 FPS, our close hung, STOP -> app restart (12:08:52). After the app restart, INIT
+  12:09:10 still 0 FPS (**Restart Robot does not recover it**). Hard reboot 12:09:45 fixed it.
+  The logged wiggle tests right after (12:11-12:12: middle of cable, camera connector, pull)
+  showed no kernel USB events and no dropout. Intermittent, as a marginal connector would be.
+- **Not yet tested:** unplugging the camera (dead-camera close + STOP); whether unplugging and
+  replugging the camera (cuts its power) recovers a dead camera faster than a hard reboot.
 
 ## 2026-11-14 competition: three separate problems
 
