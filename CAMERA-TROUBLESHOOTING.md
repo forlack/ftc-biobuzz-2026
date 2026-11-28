@@ -118,7 +118,7 @@ Logs: `logs/2026-11-28/` (gitignored).
   confirmed: an intermittent connection in the camera's USB connectors/cable**; moving the
   robot flexes it. The resets happen while idle because a contact glitch drops the link and
   the host resets the device; the camera is left wedged until its power is cut.
-- **After a hard reboot (12:34), a clean disconnect recovered without a reboot (12:36).**
+- **Unplug test passed (12:36, camera unplugged and replugged by hand while streaming in INIT).**
   INIT 12:35:52 streaming; kernel `usb 1-1: USB disconnect` (~12:36:02), camera back ~10 s
   later (`new high-speed USB device number 3`). Our close fired 12:36:07 and **completed**
   (CAMERA_DEVICE_CLOSED: the device was gone, not wedged); STOP 12:36:19 with **no** app
@@ -129,8 +129,8 @@ Logs: `logs/2026-11-28/` (gitignored).
   camera's power); unconfirmed.
 - **Long wiggle test after that (12:37-12:40), idle and streaming, 10 INITs: no kernel USB
   events, no dropout.** Intermittent: the connection may have reseated after the replug.
-- **Not yet tested:** unplugging the camera (dead-camera close + STOP); whether unplugging and
-  replugging the camera (cuts its power) recovers a dead camera faster than a hard reboot.
+- **Not yet tested:** whether unplugging and replugging the camera recovers a *wedged* camera
+  (after an `error -71` reset) faster than a hard reboot.
 
 ## 2026-11-14 competition: three separate problems
 

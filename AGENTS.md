@@ -56,7 +56,7 @@ Team added foam support (shock padding) that day.
 **Dead camera reproduced 11:45 (kernel log intact):** robot idle and carried table -> field,
 kernel reset the camera USB twice, next INIT STREAMING 0 FPS, our close hung, STOP -> app
 restart, hard reboot needed. Dead camera = USB resets while handled/moved (static or cable
-flex); only a power cycle recovers it. Procedure offered: carry powered off; on the field
+flex); only a power cycle recovers it. Later the same day: connector wiggle reproduced it (kernel `device not accepting address 2, error -71`, then a wedged camera); a hand unplug/replug while streaming was a clean disconnect: our close finished, STOP did not restart the app, the next INIT streamed (the background close does help there). Procedure offered: carry powered off; on the field
 INIT teleop and check lights not white before the auton; white -> power-cycle.
 
 ## Competition 2026-11-14: three separate problems; running with vision off
