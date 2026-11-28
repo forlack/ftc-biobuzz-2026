@@ -62,6 +62,8 @@ public class Flywheels implements Mechanism {
     public static double POLLEN_FAR_RPM = 3500;
     public static double NECTAR_NEAR_RPM = 3500;
     public static double NECTAR_FAR_RPM = 3600;
+    /** Teleop uses the median of this many recent distance readings while aiming. */
+    public static int DISTANCE_MEDIAN_READINGS = 9;
     /** The distance line never asks for less than this, RPM. */
     public static double DISTANCE_RPM_MIN = 3000;
     /** The distance line never asks for more than this, RPM (a misread distance can't overspeed). */

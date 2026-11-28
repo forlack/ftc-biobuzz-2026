@@ -74,8 +74,10 @@ public class FieldCentricJava extends LinearOpMode {
     private final Button redAllianceButton     = buttons.add(() -> operate.b && operate.dpad_right);              // B + D-pad right: alliance RED
 
     private final AimController aim = new AimController();
-    /** The hive's distance last seen during this aim hold, inches; NaN when not aiming. */
+    /** The hive's distance during this aim hold (median of recent readings), inches; NaN when not aiming. */
     private double aimDistanceIn = Double.NaN;
+    private final java.util.ArrayDeque<Double> distanceReadings = new java.util.ArrayDeque<>();
+    private HiveFinder.Sighting lastDistanceSighting;
     private RobotSettings settings;
     private long lastLoop;
 
@@ -148,14 +150,13 @@ public class FieldCentricJava extends LinearOpMode {
 
     /** White: camera down. Off: camera fine, aim not held (no detection). Red/green while aiming: hive not seen / seen. */
     private void updateAimLights() {
-        HiveFinder.Sighting hive = robot.vision.hive(); // Already filtered for our alliance/cell.
         double position = LIGHT_RED;
         if (!robot.vision.working()) {
             position = LIGHT_WHITE; // Camera off, failed, or no frames: tell the drivers it is down.
         } else if (!robot.vision.detecting()) {
             position = LIGHT_OFF; // Camera fine, not looking for tags (aim not held).
-        } else if (hive != null && Double.isFinite(hive.bearing)) {
-            position = LIGHT_GREEN; // Current student test: green means target visible, not aligned.
+        } else if (robot.vision.seenRecently()) {
+            position = LIGHT_GREEN; // Hive seen (held Vision.SEEN_HOLD_SECONDS, far tags flicker), not aligned.
         }
         // Only write on color changes, avoiding two extra hub commands every loop.
         if (position != lastLightPosition) {
@@ -165,6 +166,20 @@ public class FieldCentricJava extends LinearOpMode {
             aimLight2.setPwmEnable();
             lastLightPosition = position;
         }
+    }
+
+    private static double median(java.util.Collection<Double> values) {
+        double[] sorted = new double[values.size()];
+        int i = 0;
+        for (double value : values) {
+            sorted[i++] = value;
+        }
+        java.util.Arrays.sort(sorted);
+        int middle = sorted.length / 2;
+        if (sorted.length % 2 == 1) {
+            return sorted[middle];
+        }
+        return (sorted[middle - 1] + sorted[middle]) / 2;
     }
 
     private boolean aimRequested() {
@@ -238,12 +253,19 @@ public class FieldCentricJava extends LinearOpMode {
         robot.flywheels.set(Flywheels.FLYWHEELS_ON);
         // While aim is held, the flywheels follow the hive's distance (the last one seen during
         // this hold, so a flicker doesn't change the speed); otherwise their fixed RPMs.
+        // The median of the last few readings, so one noisy far reading can't swing the speed.
         HiveFinder.Sighting hive = robot.vision.hive();
         if (!aimRequested()) {
             aimDistanceIn = Double.NaN;
-        } else if (hive != null) {
-            aimDistanceIn = hive.range;
+            distanceReadings.clear();
+        } else if (hive != null && hive != lastDistanceSighting) {
+            distanceReadings.addLast(hive.range);
+            while (distanceReadings.size() > Math.max(1, Flywheels.DISTANCE_MEDIAN_READINGS)) {
+                distanceReadings.removeFirst();
+            }
+            aimDistanceIn = median(distanceReadings);
         }
+        lastDistanceSighting = hive;
         robot.flywheels.aimDistance(aimDistanceIn);
 
         robot.update();

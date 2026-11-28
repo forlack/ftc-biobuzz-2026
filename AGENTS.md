@@ -22,6 +22,16 @@ flicker doesn't change the speed); release -> fixed RPMs (user's choice; a shot 
 flywheel speed can come later). Only 40-52 in is measured: farther is extrapolated. Range
 depends on the unmeasured camera mount settings (height 10, pitch 30):
 re-measure the points if the mount or those settings change. Dashboard: `Flywheel distance in`.
+**Far-shot flicker fixes (2026-11-28, built):** user saw target RPM move and lights flash
+red/green on far shots. Teleop now uses the median of the last
+`Flywheels.DISTANCE_MEDIAN_READINGS` (9) new readings during the aim hold; HiveFinder sticks
+to the cluster picked during the hold (no flipping between CELLS); lights stay green
+`Vision.SEEN_HOLD_SECONDS` (2) after the last sighting (aim turn still stops when the hive is
+lost: a stale angle would overshoot); `Vision.AIM_DECIMATION` (2, SDK default 3) while aiming
+for better far detection (slower). Dashboard: `Hive height in`, `Hive ignored` (reasons, e.g.
+"down: 36.2 in high"). Suspected root cause: the up/down split (HIVE_UP_MIN_HEIGHT_IN 38) uses
+heights from the unmeasured camera mount (CAMERA_HEIGHT_IN 10, PITCH 30), so far CELLS may be
+misjudged; measure the mount.
 
 ## Vision back on, staged (2026-11-28)
 

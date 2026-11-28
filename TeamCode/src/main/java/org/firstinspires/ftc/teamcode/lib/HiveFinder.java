@@ -59,6 +59,14 @@ public final class HiveFinder {
 
     /** Chooses from this frame's sightings. */
     public void pick(List<Sighting> sightings, boolean blue, String hiveTarget, double upMinHeight) {
+        pick(sightings, blue, hiveTarget, upMinHeight, null);
+    }
+
+    /**
+     * As above, but {@code stickTo} (a cluster name, or null) wins whenever it qualifies, so
+     * aiming does not flip between two CELLS at different distances.
+     */
+    public void pick(List<Sighting> sightings, boolean blue, String hiveTarget, double upMinHeight, String stickTo) {
         alliance = blue ? "BLUE" : "RED";
         target = hiveTarget.trim().toUpperCase(Locale.US);
         hive = null;
@@ -73,8 +81,13 @@ public final class HiveFinder {
                 hive = sighting;
                 continue;
             }
-            boolean better = sighting.percentFound > hive.percentFound
-                    || (sighting.percentFound == hive.percentFound && sighting.range < hive.range);
+            boolean better;
+            if (stickTo != null && (sighting.name.equals(stickTo) || hive.name.equals(stickTo))) {
+                better = sighting.name.equals(stickTo);
+            } else {
+                better = sighting.percentFound > hive.percentFound
+                        || (sighting.percentFound == hive.percentFound && sighting.range < hive.range);
+            }
             if (better) {
                 ignored.add(hive.name + " (another one is closer or clearer)");
                 hive = sighting;

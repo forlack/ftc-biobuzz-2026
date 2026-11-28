@@ -67,6 +67,13 @@ public class Vision implements Mechanism {
      * The camera normally starts in 1.2-2.0 s.
      */
     public static double CLOSE_DEAD_CAMERA_SECONDS = 4;
+    /** The aim lights stay green this long after the hive was last seen (far tags flicker). */
+    public static double SEEN_HOLD_SECONDS = 2;
+    /**
+     * AprilTag shrinks each frame by this before looking for tags while aiming. Lower finds far
+     * tags more reliably but runs slower (SDK default 3).
+     */
+    public static double AIM_DECIMATION = 2;
     /**
      * Which of our HIVE's two CELLS to aim at: ANY (whichever is up), SCORING (away from the
      * audience) or AUDIENCE.
@@ -131,6 +138,10 @@ public class Vision implements Mechanism {
     private long openedNanos;
     private boolean deadClosed;
     private long lastDetectionNanos;   // last new AprilTag result
+    private long lastSeenNanos;        // last time a hive was picked
+    private boolean aiming;
+    private String stickTo;            // the cluster picked during this aim hold
+    private float decimation = 3;      // what the processor is set to now
 
     private final HiveFinder finder = new HiveFinder();
     private final List<HiveFinder.Sighting> sightings = new ArrayList<>();
@@ -275,6 +286,15 @@ public class Vision implements Mechanism {
      * DETECT_ONLY_WHEN_AIMING, AprilTag detection runs only then.
      */
     public void setAiming(boolean aiming) {
+        this.aiming = aiming;
+        if (!aiming) {
+            stickTo = null;
+        }
+        float wanted = (float) (aiming ? AIM_DECIMATION : 3);
+        if (tags != null && wanted != decimation) {
+            tags.setDecimation(wanted);
+            decimation = wanted;
+        }
         boolean on = aiming || !DETECT_ONLY_WHEN_AIMING;
         if (on && !SharedProcessor.detecting && tags != null) {
             tags.getFreshDetections();   // drop the result from before detection was paused
@@ -296,6 +316,14 @@ public class Vision implements Mechanism {
     /** The hive to aim at (distance, turn, height), or null when none is in view. */
     public HiveFinder.Sighting hive() {
         return closed || tags == null ? null : finder.hive();
+    }
+
+    /** The hive is in view, or was within SEEN_HOLD_SECONDS (for the aim lights). */
+    public boolean seenRecently() {
+        if (hive() != null) {
+            return true;
+        }
+        return lastSeenNanos != 0 && System.nanoTime() - lastSeenNanos < (long) (SEEN_HOLD_SECONDS * 1e9);
     }
 
     /** No new frame for this long counts as a dead camera (STREAMING with 0 FPS included). */
@@ -378,7 +406,14 @@ public class Vision implements Mechanism {
                         CAMERA_HEIGHT_IN, CAMERA_PITCH_UP_DEG));
             }
         }
-        finder.pick(sightings, Alliance.isBlue(), HIVE_TARGET, HIVE_UP_MIN_HEIGHT_IN);
+        finder.pick(sightings, Alliance.isBlue(), HIVE_TARGET, HIVE_UP_MIN_HEIGHT_IN, aiming ? stickTo : null);
+        HiveFinder.Sighting picked = finder.hive();
+        if (picked != null) {
+            lastSeenNanos = System.nanoTime();
+            if (aiming) {
+                stickTo = picked.name;
+            }
+        }
     }
 
     /** CAMERA_FEED_FPS full-resolution pictures a second for the dashboard, JPEG quality 85. */
@@ -432,6 +467,12 @@ public class Vision implements Mechanism {
         }
         if (hive != null) {
             Dash.put("Hive bearing deg", hive.bearing);
+        }
+        if (hive != null) {
+            Dash.put("Hive height in", hive.height);   // check the up/down split at range
+        }
+        if (SharedProcessor.detecting) {
+            Dash.put("Hive ignored", finder.ignoredLine());   // e.g. "down: 36.2 in high"
         }
     }
 }
