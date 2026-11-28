@@ -129,6 +129,10 @@ Logs: `logs/2026-11-28/` (gitignored).
   camera's power); unconfirmed.
 - **Long wiggle test after that (12:37-12:40), idle and streaming, 10 INITs: no kernel USB
   events, no dropout.** Intermittent: the connection may have reseated after the replug.
+- **Hardware changes (2026-11-28 afternoon):** a second ferrite bead on the camera USB cable,
+  and the connector glued more securely. Validation: `./match-log` at the end of every
+  session; pass = no `usb 1-1: reset` / `error -71` / `disconnect` lines over several
+  practices, plus the carry test (carry the robot powered on, then INIT: lights not white).
 - **Not yet tested:** whether unplugging and replugging the camera recovers a *wedged* camera
   (after an `error -71` reset) faster than a hard reboot.
 
