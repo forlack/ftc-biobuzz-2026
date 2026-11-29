@@ -2,6 +2,16 @@
 
 Updated 2026-11-28. Team 24621 Total Chaos.
 
+## Summary (end of 2026-11-28)
+
+The dead camera ("STREAMING, 0 FPS", then a frozen STOP and an app restart) is a USB glitch
+that hits while the camera is closed and people handle the robot: carrying, connector
+handling, part swaps, a static spark. Kernel: `usb 1-1: reset`, `error -71`, `xhci_drop_endpoint
+called with disabled ep`. Only a power cycle recovers it. Nothing failed while driving. The
+AprilTag crash (problem 3 of 11-14) is avoided with one thread; the INIT memory leak is fixed
+(robot-verified). Remaining work is hardware: bond floating chassis metal, REV grounding
+strap, known-good cable. Details and every capture below.
+
 ## 2026-11-28: vision-off trial passed; vision back on in stages
 
 **Result:** 2 hours of practice with `VISION_ON = false` (camera still plugged in, robot

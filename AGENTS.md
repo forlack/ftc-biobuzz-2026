@@ -6,7 +6,43 @@ Last updated: 2026-11-28
 
 ---
 
-## Auton INIT camera check (2026-11-28, built, not on the robot yet)
+## Current state (end of 2026-11-28). Read this first.
+
+**On the robot (user deployed):** leak fix, 1 AprilTag thread, detection only while aiming,
+dead-camera background close, distance-based flywheel RPM (user: "works well"), far-shot fixes
+(median distance, sticky CELL, 2 s green hold, decimation 2 while aiming; user: "can see much
+better"). **Built, not deployed:** auton INIT camera check (green / blinking red). After
+testing, the user should press **Save to robot** so the new settings land in robot.json
+(robot.json on the robot is the source of truth; the Tune tab no longer shows code defaults).
+
+**Camera failures, root cause (2026-11-28, many captures):** a USB glitch at the camera while
+the robot is **idle (camera closed) and being handled**: carrying, cable/connector wiggle,
+swapping parts, a static spark. Kernel fingerprint: `usb 1-1: reset`, often `device not
+accepting address 2, error -71`, then `xhci_drop_endpoint called with disabled ep`. The camera
+is then wedged: next INIT STREAMING 0 FPS, any close hangs, STOP restarts the app, Restart
+Robot does not help, only a power cycle (replug untested for the wedged case). No failure
+while driving all day; the one glitch while streaming (11:24 wall hit) was a clean disconnect
+the SDK recovered, and a hand unplug while streaming also recovered cleanly. Static is a
+confirmed trigger (spark at 13:02); connector handling reproduces it too (hands on the
+connector are also a static path). Team suspects a floating chassis section (3D-printed parts
+between metal). Done: 2nd ferrite, connector glued, foam support. **To do (hardware):**
+continuity-check and bond every metal section, REV resistive grounding strap (REV-31-1269),
+known-good cable. **Procedure:** carry powered off; auton INIT camera check (once deployed);
+white/blinking red -> power-cycle before the match; `./match-log` after any failure before
+power-cycling. Code cannot prevent or recover a wedged camera (USB reset experiment failed
+2026-11-07; the app has no root).
+
+**Parked ideas (user):** auton "wait for tip" with a recovery sequence if the CELL didn't tip
+(needs the camera in the auton and branching in the auton format; later). Option: keep the
+camera streaming from auton INIT (only if a handling-while-streaming experiment shows it
+protects). Shot gate on flywheel speed if the RPM change lags.
+
+**Workflow notes:** commits made on school Wi-Fi can't push (GitHub blocked there); the user
+pushes from home. Dashboard e2e needs `CHROME=` pointing at the Playwright Chromium in
+`~/Library/Caches/ms-playwright/chromium-1255/...` on this Mac.
+
+
+## Auton INIT camera check (2026-11-28, built, not deployed)
 
 `PedroAutonomous.CAMERA_CHECK` (default on, skipped if `Vision.VISION_ON` is off): auton INIT
 opens the camera only to check frames arrive. Lights: white while checking (up to
@@ -18,7 +54,7 @@ a dead camera left open would restart the app at the auton's STOP, so the rule i
 exceptions. Lights moved to `mechanisms/AimLights` (shared with teleop, tryGet).
 Dashboard e2e "bytes per loop < 250" check is noisy (229-254 on the same code).
 
-## Distance-based flywheel RPM (2026-11-28, built, not on the robot yet)
+## Distance-based flywheel RPM (2026-11-28, deployed; user: works well)
 
 Tune tab no longer shows "code default" / "robot.json:" under each setting (user: robot.json
 on the robot is the source of truth).
@@ -34,7 +70,7 @@ flicker doesn't change the speed); release -> fixed RPMs (user's choice; a shot 
 flywheel speed can come later). Only 40-52 in is measured: farther is extrapolated. Range
 depends on the unmeasured camera mount settings (height 10, pitch 30):
 re-measure the points if the mount or those settings change. Dashboard: `Flywheel distance in`.
-**Far-shot flicker fixes (2026-11-28, built):** user saw target RPM move and lights flash
+**Far-shot flicker fixes (2026-11-28, deployed; user: much better):** user saw target RPM move and lights flash
 red/green on far shots. Teleop now uses the median of the last
 `Flywheels.DISTANCE_MEDIAN_READINGS` (9) new readings during the aim hold; HiveFinder sticks
 to the cluster picked during the hold (no flipping between CELLS); lights stay green
@@ -43,7 +79,8 @@ lost: a stale angle would overshoot); `Vision.AIM_DECIMATION` (2, SDK default 3)
 for better far detection (slower). Dashboard: `Hive height in`, `Hive ignored` (reasons, e.g.
 "down: 36.2 in high"). Suspected root cause: the up/down split (HIVE_UP_MIN_HEIGHT_IN 38) uses
 heights from the unmeasured camera mount (CAMERA_HEIGHT_IN 10, PITCH 30), so far CELLS may be
-misjudged; measure the mount.
+misjudged; measure the mount. (User: the Y height stays steady at range, so the up/down
+split is fine; do not change the upper-CELL selection logic.)
 
 ## Vision back on, staged (2026-11-28)
 
