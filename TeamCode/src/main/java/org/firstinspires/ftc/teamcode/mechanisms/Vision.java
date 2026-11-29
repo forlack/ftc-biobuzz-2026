@@ -137,6 +137,8 @@ public class Vision implements Mechanism {
     private volatile String problem = "";
     private long openedNanos;
     private boolean deadClosed;
+    private long deadClosedNanos;      // when closeIfDead started the close
+    private boolean stuckReported;
     private long lastDetectionNanos;   // last new AprilTag result
     private long lastSeenNanos;        // last time a hive was picked
     private boolean aiming;
@@ -386,14 +388,39 @@ public class Vision implements Mechanism {
             return;
         }
         deadClosed = true;
+        deadClosedNanos = now;
         problem = "no frames for " + CLOSE_DEAD_CAMERA_SECONDS + " s (" + portal.getCameraState()
-                + "): camera closed. INIT again to retry";
+                + "): closing the camera";
         RobotDiagnostics.warn("Camera", problem);
         synchronized (CAMERA_LOCK) {
             if (portal == lastPortal) {
                 closeLast();
             }
         }
+    }
+
+    /** How long the close of a dead camera may take before we call the camera stuck. */
+    private static final long STUCK_CLOSE_NANOS = 1_000_000_000L;
+
+    /**
+     * The Driver Station's Camera line after closeIfDead. A clean unplug closes at once and
+     * INIT can retry. A wedged camera (USB reset while idle) never finishes closing: then STOP
+     * restarts the robot app and the camera stays dead until a power cycle, so the drivers
+     * must not STOP or re-INIT during a match.
+     */
+    private String deadCameraLine() {
+        if (portal.getCameraState() == VisionPortal.CameraState.CAMERA_DEVICE_CLOSED) {
+            return "no frames, camera closed (unplugged?). Replug, then INIT again";
+        }
+        if (System.nanoTime() - deadClosedNanos < STUCK_CLOSE_NANOS) {
+            return problem;
+        }
+        if (!stuckReported) {
+            stuckReported = true;
+            RobotDiagnostics.warn("Camera", "Camera stuck: close did not finish (" + portal.getCameraState()
+                    + "). Power-cycle needed");
+        }
+        return "CAMERA STUCK: keep driving, no aim. Don't STOP or re-INIT. Power-cycle after the match";
     }
 
     private void pickHive(List<AprilTagDetection> detections) {
@@ -450,8 +477,8 @@ public class Vision implements Mechanism {
         telemetry.addData("Hive X distance in", hive == null ? "--" : Math.round(hive.range * 10) / 10.0);
         telemetry.addData("Hive Y height in", hive == null ? "--" : Math.round(hive.height * 10) / 10.0);
         // For the drive team: wait for STREAMING before pressing STOP.
-        telemetry.addData("Camera", portal == null || deadClosed ? (problem.isEmpty() ? "off" : problem)
-                : portal.getCameraState().name());
+        telemetry.addData("Camera", portal == null ? (problem.isEmpty() ? "off" : problem)
+                : deadClosed ? deadCameraLine() : portal.getCameraState().name());
         if (tags == null) {
             telemetry.addData("Hive", "no camera");
             Dash.put("Hive problem", problem);

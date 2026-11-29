@@ -14,6 +14,93 @@ AprilTag crash (problem 3 of 11-14) is avoided with one thread; the INIT memory 
 Next: the grounding test (handle the idle robot under `./camera-log`); if it still fails, a
 known-good cable. Details and every capture below.
 
+**Review (end of 2026-11-28): leading hypothesis for why the glitch wedges the camera only while
+idle: USB autosuspend.** Unconfirmed until the sysfs check below. The trigger is still a wiring
+or static glitch; autosuspend would explain why that glitch wedges the camera instead of
+clearing itself.
+
+## 2026-11-28 review: USB autosuspend, persist, and the idle wedge
+
+**Evidence, from the logs and the upstream Linux v3.10 source:**
+- The camera is an **Arducam OV9782** (USB 0c45:6366, serial UC852), sold by goBILDA. At boot
+  the hub's kernel binds its own UVC driver: `uvcvideo: Found UVC 1.00 device ...` at ~2 s.
+  In v3.10 `uvc_probe()` ends with `usb_enable_autosuspend(udev)` (uvc_driver.c:1917). That
+  lets the kernel put the camera to sleep (USB suspend) whenever nothing holds it open.
+  Upstream's default delay is 2 s (`power/autosuspend_delay_ms`).
+- At every STOP the SDK closes the camera completely: streaming stops, alt setting 0,
+  interfaces released, `UsbDeviceConnectionJNI: close` (e.g. 12:31:17.401). The app logs no USB
+  activity until the next INIT. Opening the device file is what holds a device awake
+  (`usbdev_open()` -> `usb_autoresume_device()`, devio.c:804); once it is closed, the camera
+  can sleep.
+- Every wedge with a kernel log (11-12, 11:44, 12:31, 13:02, 13:49) is a bare `usb 1-1: reset
+  high-speed USB device number N`, with **no** "disabled by hub (EMI?)" and **no** disconnect.
+  In v3.10, a connected device whose port lost its enable is:
+  - **asleep** (and persist on) -> treated as a remote wakeup -> "reset-resume": the port is
+    reset and the old device kept (hub.c:4331-4337, check_port_resume_type 2758-2766). The
+    `"reset"` wording is from hub_port_init (hub.c:4003).
+  - **awake** -> "Don't resuscitate" -> disconnect and re-enumerate as a new device.
+- The two glitches while streaming took the awake path, and both recovered: 11:24 wall hit
+  (`EMI?`, disconnect, new device number 3, SDK resumed in ~1 s) and 12:36 hand unplug.
+- The SDK logs `libusb_reset_device() not called` at open, so the app is not the source of the
+  resets. This also fits why the 11-07 USB reset experiment failed: a reset is the same path
+  that wedges the camera.
+- Persist itself depends on the kernel build (`CONFIG_USB_DEFAULT_PERSIST`): unknown for REV's
+  kernel until checked.
+
+**Wedge marker:** on 11-28, every wedged INIT logged `Uvc: [device.cpp:1829] transfer: not
+processing/resubmitting, status=1(LIBUSB_TRANSFER_ERROR)` ~0.5 s after INIT, before
+`successfully started streaming` (11:45:09, 12:32:29, 13:02:25, 13:49:33). No healthy INIT
+did. A clean unplug while streaming logs `status=5(LIBUSB_TRANSFER_NO_DEVICE)` instead.
+Wedged INITs also reach "streaming" faster (0.65-0.73 s vs 1.16-1.66 s).
+
+**Check (read-only; run it next time on the robot).** Idle, at least 10 s after STOP, then again
+with Field Centric INITed:
+```
+adb shell cat /sys/bus/usb/devices/1-1/power/control /sys/bus/usb/devices/1-1/power/runtime_status /sys/bus/usb/devices/1-1/power/persist /sys/bus/usb/devices/1-1/power/autosuspend_delay_ms
+```
+Hypothesis predicts idle `auto`, `suspended`, `1`, ~`2000`; streaming `active`. If idle shows
+`on` or `active`, or persist is `0`, the hypothesis is wrong.
+
+**If confirmed, possible fix (not built; the user decides):** a small background piece in the
+app keeps a `UsbDeviceConnection` to the camera open (no interfaces claimed, no transfers) and
+reopens it after a re-enumeration. That keeps the camera awake, so an idle glitch should take
+the clean disconnect path, as at 11:24. It would also cover the auton and the
+auton-to-teleop changeover, which the auton camera check leaves the camera asleep through.
+This is prevention, not recovery. Test: repeat the idle connector wiggle that reproduced the
+wedge twice. Expect `EMI?`/disconnect lines instead of `reset`, and the next INIT streaming.
+**Also predicted:** unplugging and replugging the camera recovers a wedged one, because it
+becomes a new device. Untested.
+
+**Other findings of the review:**
+- **Camera cable:** still the hand-modified cable (spliced plug, exposed wires; table below).
+  Replacing it with an intact, shielded, molded USB 2.0 cable is the top hardware item. Use a
+  right-angle USB-A plug or adapter for clearance and strain-relieve both ends.
+- **Multimeter, battery unplugged:** measure frame to battery negative, and frame to the
+  camera's USB shell. Both should read open. A low reading means something electrical touches
+  the frame, which is static's path into the hub. Then bond the floating sections and fit the
+  REV-31-1269 strap (bond first).
+- **Pinpoint on I2C bus 0:** it shares the bus with the built-in IMU that field-centric drive
+  reads every loop. Moving it to bus 1 isolates them. No I2C errors in any log; low priority.
+- **Clean in the logs (11-14, 11-28):** no hub dropouts, I2C errors or low-battery warnings;
+  no native crashes on 11-28. EOF (damaged frame) rate ~1.5-2/min at 120 FPS, lower per frame
+  than 11-12.
+- **Harmful Driver Station message:** after the background close the Camera line says
+  "camera closed. INIT again to retry" (Vision.java). For a wedged camera, STOP restarts the
+  app (~12 s) and the camera is still dead. Proposed (not built): once the close has not
+  finished after ~1 s, show "CAMERA STUCK: keep driving, don't STOP or re-INIT, power-cycle
+  after".
+- **Drive-team rules:**
+  - Teleop white mid-match = no aim this match. Fixed RPM still works at the 40 in sweet spot.
+    Never STOP or re-INIT.
+  - Align the robot first, INIT the auton last, then hands off. The check proves the camera
+    only at that moment.
+  - Blinking red = power-cycle. Ignored, the auton's STOP restarts the app at the changeover.
+- **Recheck distance after camera work:** after any camera mount or cable work, check that
+  `Hive X distance in` reads ~40.2 at the sweet spot. The RPM line is calibrated to the
+  camera's reading.
+- **Logging tools:** match-log and camera-log do not record the sysfs power state or flag the
+  wedge marker. Adding both is proposed (read-only).
+
 ## 2026-11-28: vision-off trial passed; vision back on in stages
 
 **Result:** 2 hours of practice with `VISION_ON = false` (camera still plugged in, robot

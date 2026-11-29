@@ -265,6 +265,9 @@ public class PedroAutonomous extends OpMode {
 
     @Override
     public void stop() {
+        if (cameraState.equals("checking")) {
+            cameraCheck.close();   // STOP during the check: close it ourselves, in the background
+        }
         if (follower != null) follower.stop();
         if (robot != null) {
             robot.triggers.off();

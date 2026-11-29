@@ -39,6 +39,21 @@ white/blinking red -> power-cycle before the match; `./match-log` after any fail
 power-cycling. Code cannot prevent or recover a wedged camera (USB reset experiment failed
 2026-11-07; the app has no root).
 
+**Review findings (end of 2026-11-28; details in CAMERA-TROUBLESHOOTING.md "2026-11-28 review"):**
+- **Leading hypothesis for the idle-only wedge: USB autosuspend plus persist.** The kernel's
+  uvcvideo driver enables autosuspend; after STOP the SDK closes the camera, so it sleeps. A
+  link glitch on a sleeping camera takes the kernel's reset-resume path (bare `usb 1-1:
+  reset`) and wedges it; an awake camera disconnects and re-enumerates cleanly.
+- **Confirm first** with the read-only sysfs `cat` in that section.
+- **Possible fix (prevention, user decides, not built):** keep an open handle on the camera.
+- **Wedge marker:** `status=1(LIBUSB_TRANSFER_ERROR)` ~0.5 s after INIT.
+- **Hardware, top item:** replace the modified camera cable. Then multimeter the frame
+  isolation, bond the floating sections, fit the strap.
+- **Proposed, not built:** change the harmful DS text "INIT again to retry" for a stuck
+  camera; drive-team rules (no STOP/re-INIT mid-match; align, then auton INIT last).
+- **Settings backup:** the repo `settings/robot.json` is stale (late Oct). Save to robot,
+  `./robot-sync pull`, commit.
+
 **Parked ideas (user):** auton "wait for tip" with a recovery sequence if the CELL didn't tip
 (needs the camera in the auton and branching in the auton format; later). Option: keep the
 camera streaming from auton INIT (only if a handling-while-streaming experiment shows it

@@ -22,12 +22,21 @@ import subprocess
 ROOT = Path(__file__).resolve().parent
 PACKAGE = 'com.qualcomm.ftcrobotcontroller'
 
+# The camera's USB power state (read-only sysfs): is it asleep (autosuspend) when idle?
+# See CAMERA-TROUBLESHOOTING.md "2026-11-28 review".
+CAMERA_POWER = ('cd /sys/bus/usb/devices/1-1/power 2>/dev/null || { echo "no 1-1 device"; exit 0; }; '
+                'for f in control runtime_status persist autosuspend_delay_ms; do '
+                'echo "$f: $(cat $f 2>&1)"; done')
+# A wedged camera logs this right after INIT (a healthy one never does).
+WEDGE_MARKER = 'LIBUSB_TRANSFER_ERROR'
+
 # (file name, adb arguments, timeout seconds). Text output is saved to the file.
 COMMANDS = [
     ('robot-time.txt', ['shell', 'date; cat /proc/uptime /proc/sys/kernel/random/boot_id'], 10),
     ('kernel.txt', ['shell', 'dmesg'], 20),
     ('logcat-all.txt', ['logcat', '-d', '-b', 'all', '-v', 'threadtime'], 90),
     ('usb.txt', ['shell', 'dumpsys', 'usb'], 10),
+    ('camera-power.txt', ['shell', CAMERA_POWER], 10),
     ('memory.txt', ['shell', 'dumpsys', 'meminfo', PACKAGE], 15),
     ('processes.txt', ['shell', 'ps'], 10),
 ]
@@ -106,6 +115,14 @@ def summarize(folder):
                if re.search(r'Fatal signal|FATAL EXCEPTION|Abort message', line)]
     notes.append(f'Logcat: {len(crashes)} crash lines.')
     notes.extend('  ' + line for line in crashes[-10:])
+    wedged = [line for line in logcat.splitlines() if WEDGE_MARKER in line and 'status=1' in line]
+    notes.append(f'Logcat: {len(wedged)} wedged-camera opens (status=1 {WEDGE_MARKER} at INIT; '
+                 'only a power cycle fixes it).')
+    notes.extend('  ' + line for line in wedged[-10:])
+    power = folder / 'camera-power.txt'
+    if power.is_file():
+        notes.append('Camera USB power now (asleep when idle = "suspended"):')
+        notes.extend('  ' + line for line in power.read_text().splitlines())
     return '\n'.join(notes) + '\n'
 
 

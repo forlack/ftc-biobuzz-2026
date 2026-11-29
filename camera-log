@@ -27,6 +27,12 @@ IMPORTANT = re.compile(
     r'usbhost|usbdevice|usb.*(?:attach|detach|disconnect|reset|error)|'
     r'fatal signal|tombstone|turbojpeg|tj3decompress|'
     r'com\.qualcomm\.ftcrobotcontroller', re.IGNORECASE)
+# A wedged camera logs this right after INIT; a healthy one never does (2026-11-28 review).
+WEDGE_MARKER = 'status=1(LIBUSB_TRANSFER_ERROR)'
+# The camera's USB power state (read-only sysfs): asleep ("suspended") when idle?
+CAMERA_POWER = ('cd /sys/bus/usb/devices/1-1/power 2>/dev/null || { echo "no 1-1 device"; exit 0; }; '
+                'for f in control runtime_status persist autosuspend_delay_ms; do '
+                'echo "$f: $(cat $f 2>&1)"; done')
 
 
 def find_adb():
@@ -114,6 +120,9 @@ class Capture:
                             raw.write(line)
                             if IMPORTANT.search(line):
                                 self.report(line.rstrip())
+                            if WEDGE_MARKER in line:
+                                self.report('>>> WEDGED CAMERA at this INIT (only a power cycle '
+                                            'fixes it). Press Enter to save a snapshot. <<<')
                     finally:
                         if process.poll() is None:
                             process.terminate()
@@ -144,6 +153,7 @@ class Capture:
             ('uptime-and-boot-id.txt', ['shell', 'cat', '/proc/uptime',
                                       '/proc/sys/kernel/random/boot_id'], 5),
             ('usb.txt', ['shell', 'dumpsys', 'usb'], 5),
+            ('camera-power.txt', ['shell', CAMERA_POWER], 5),
             ('processes.txt', ['shell', 'ps'], 5),
         ]
         jobs.append(('memory.txt', ['shell', 'dumpsys', 'meminfo', PACKAGE], 8))
