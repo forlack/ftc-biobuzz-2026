@@ -11,9 +11,11 @@ Last updated: 2026-11-28
 **On the robot (user deployed):** leak fix, 1 AprilTag thread, detection only while aiming,
 dead-camera background close, distance-based flywheel RPM (user: "works well"), far-shot fixes
 (median distance, sticky CELL, 2 s green hold, decimation 2 while aiming; user: "can see much
-better"). **Built, not deployed:** auton INIT camera check (green / blinking red). After
-testing, the user should press **Save to robot** so the new settings land in robot.json
-(robot.json on the robot is the source of truth; the Tune tab no longer shows code defaults).
+better"), auton INIT camera check (green / blinking red) and shared `AimLights`. **Not saved
+yet:** the user has not pressed **Save to robot** since deploying, so the new settings run on
+their code defaults (missing keys keep the default) and any live Tune edits are lost on restart.
+Next time connected: check values on the Tune tab, then Save to robot (robot.json on the robot
+is the source of truth; the Tune tab no longer shows code defaults).
 
 **Camera failures, root cause (2026-11-28, many captures):** a USB glitch at the camera while
 the robot is **idle (camera closed) and being handled**: carrying, cable/connector wiggle,
@@ -25,9 +27,12 @@ while driving all day; the one glitch while streaming (11:24 wall hit) was a cle
 the SDK recovered, and a hand unplug while streaming also recovered cleanly. Static is a
 confirmed trigger (spark at 13:02); connector handling reproduces it too (hands on the
 connector are also a static path). Team suspects a floating chassis section (3D-printed parts
-between metal). Done: 2nd ferrite, connector glued, foam support. **To do (hardware):**
-continuity-check and bond every metal section, REV resistive grounding strap (REV-31-1269),
-known-good cable. **Procedure:** carry powered off; auton INIT camera check (once deployed);
+between metal). Done: 2nd ferrite, connector glued, foam support, chassis grounded better
+(user, 2026-11-28). **Validate the grounding:** `./camera-log` running, robot on and idle,
+carry/handle/wiggle the connector as before, auton INIT after each round; pass = green lights
+and no `usb 1-1: reset` / `error -71`. **If it still fails (hardware):** REV resistive
+grounding strap (REV-31-1269), known-good cable. **Procedure:** carry powered off; auton INIT
+camera check;
 white/blinking red -> power-cycle before the match; `./match-log` after any failure before
 power-cycling. Code cannot prevent or recover a wedged camera (USB reset experiment failed
 2026-11-07; the app has no root).
@@ -42,7 +47,7 @@ pushes from home. Dashboard e2e needs `CHROME=` pointing at the Playwright Chrom
 `~/Library/Caches/ms-playwright/chromium-1255/...` on this Mac.
 
 
-## Auton INIT camera check (2026-11-28, built, not deployed)
+## Auton INIT camera check (2026-11-28, deployed)
 
 `PedroAutonomous.CAMERA_CHECK` (default on, skipped if `Vision.VISION_ON` is off): auton INIT
 opens the camera only to check frames arrive. Lights: white while checking (up to
