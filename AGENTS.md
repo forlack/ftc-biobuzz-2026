@@ -19,7 +19,7 @@ teleop streaming recovered by itself. **Unplug + replug the camera recovers a we
 static enters through the frame. No more arc tests (risk to the Control Hub).
 
 **Lights (2026-12-01, built, not deployed):** no white any more. Auton INIT: off while checking
-(~1 s), green = good, flashing red (1 Hz) = dead camera. Teleop: flashing white (1 Hz) only for a camera problem
+(~1 s), green = good, flashing red (1 Hz) = dead camera. Teleop: two quick green blinks when the camera starts (or comes back), flashing white (1 Hz) only for a camera problem
 (`Vision.broken()`: no webcam, did not start, no first frame within 3 s, or frames stopped; not
 while starting or when off on purpose), otherwise off; solid red / green only while aiming
 (hive not seen / seen). Detection only while aiming stays (user asked; recommended keeping).

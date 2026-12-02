@@ -42,6 +42,8 @@ public class FieldCentricJava extends LinearOpMode {
 
     // goBILDA PWM RGB indicators, Control Hub servo ports 2 and 3 (colors in mechanisms/AimLights).
     private AimLights lights;
+    private boolean cameraWasWorking;
+    private long cameraOkNanos;   // when the camera last started sending frames (0: not yet)
 
     // Must be ABOVE the buttons -- they register themselves during construction.
     private final Button.Group buttons = new Button.Group();
@@ -137,19 +139,33 @@ public class FieldCentricJava extends LinearOpMode {
     }
 
     /**
-     * Flashing white: camera problem. Off: camera fine (or starting, or off on purpose), aim not held.
+     * Flashing white: camera problem. Two green blinks: the camera just started (or came back).
+     * Off: camera fine (or starting, or off on purpose), aim not held.
      * Solid red / green while aiming: hive not seen / seen.
      */
     private void updateAimLights() {
+        boolean working = robot.vision.working();
+        long now = System.nanoTime();
+        if (working && !cameraWasWorking) {
+            cameraOkNanos = now;   // first frames: blink green twice
+        }
+        cameraWasWorking = working;
+
         if (robot.vision.broken()) {
             lights.blinkWhite(); // No webcam, did not start, or frames stopped: tell the drivers it is down.
             return;
         }
         double position = AimLights.RED;
-        if (!robot.vision.working() || !robot.vision.detecting()) {
+        long sinceOk = now - cameraOkNanos;
+        if (working && robot.vision.detecting()) {
+            if (robot.vision.seenRecently()) {
+                position = AimLights.GREEN; // Hive seen (held Vision.SEEN_HOLD_SECONDS, far tags flicker), not aligned.
+            }
+        } else if (cameraOkNanos != 0 && sinceOk < 1_000_000_000L) {
+            // Two green blinks in the first second: 0.25 s on, 0.25 s off, twice.
+            position = (sinceOk / 250_000_000L) % 2 == 0 ? AimLights.GREEN : AimLights.OFF;
+        } else {
             position = AimLights.OFF; // Starting, off on purpose, or not looking for tags (aim not held).
-        } else if (robot.vision.seenRecently()) {
-            position = AimLights.GREEN; // Hive seen (held Vision.SEEN_HOLD_SECONDS, far tags flicker), not aligned.
         }
         lights.set(position);
     }
