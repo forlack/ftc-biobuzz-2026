@@ -9,8 +9,10 @@ that hits while the camera is closed and people handle the robot: carrying, conn
 handling, part swaps, a static spark. Kernel: `usb 1-1: reset`, `error -71`, `xhci_drop_endpoint
 called with disabled ep`. Only a power cycle recovers it. Nothing failed while driving. The
 AprilTag crash (problem 3 of 11-14) is avoided with one thread; the INIT memory leak is fixed
-(robot-verified). Remaining work is hardware: bond floating chassis metal, REV grounding
-strap, known-good cable. Details and every capture below.
+(robot-verified). Hardware: the REV resistive grounding strap was already on the robot; on
+2026-12-01 the floating chassis section was bonded to the main frame with frame-to-frame wires.
+Next: the grounding test (handle the idle robot under `./camera-log`); if it still fails, a
+known-good cable. Details and every capture below.
 
 ## 2026-11-28: vision-off trial passed; vision back on in stages
 

@@ -2,7 +2,7 @@
 
 Living context for this workspace. Update as things change.
 
-Last updated: 2026-11-28
+Last updated: 2026-12-01
 
 ---
 
@@ -27,11 +27,13 @@ while driving all day; the one glitch while streaming (11:24 wall hit) was a cle
 the SDK recovered, and a hand unplug while streaming also recovered cleanly. Static is a
 confirmed trigger (spark at 13:02); connector handling reproduces it too (hands on the
 connector are also a static path). Team suspects a floating chassis section (3D-printed parts
-between metal). Done: 2nd ferrite, connector glued, foam support, chassis grounded better
-(user, 2026-11-28). **Validate the grounding:** `./camera-log` running, robot on and idle,
+between metal). Done: 2nd ferrite, connector glued, foam support; the floating section is
+now bonded to the main frame with frame-to-frame wires (2026-12-01). The REV resistive
+grounding strap (REV-31-1269) was already on the robot before all this (frame to a hub XT30),
+so it could not drain the floating section. **Validate the grounding:** `./camera-log` running, robot on and idle,
 carry/handle/wiggle the connector as before, auton INIT after each round; pass = green lights
-and no `usb 1-1: reset` / `error -71`. **If it still fails (hardware):** REV resistive
-grounding strap (REV-31-1269), known-good cable. **Procedure:** carry powered off; auton INIT
+and no `usb 1-1: reset` / `error -71`. **If it still fails (hardware):** known-good camera
+cable, then check every 3D-printed joint has a bond wire across it (continuity to the frame). **Procedure:** carry powered off; auton INIT
 camera check;
 white/blinking red -> power-cycle before the match; `./match-log` after any failure before
 power-cycling. Code cannot prevent or recover a wedged camera (USB reset experiment failed
@@ -121,7 +123,7 @@ disabled by hub (EMI?)`, camera USB disconnect, re-enumerated in 0.2 s, SDK
 UsbResiliantWebcam resumed streaming in ~1 s** (lights white ~1 s, no crash, 4 s close did
 not trigger). Points at static discharge or connector shock for the 11-14 freeze. Next:
 camera cable strain relief, ferrite, REV grounding strap; the unplug test is still pending.
-Team added foam support (shock padding) that day. **13:02: a big static spark touching the robot -> one kernel `usb 1-1: reset` -> dead camera at the next INIT: static is a confirmed trigger.** Suspect a floating chassis section (3D-printed parts between metal); continuity-check and bond it, add the REV grounding strap.
+Team added foam support (shock padding) that day. **13:02: a big static spark touching the robot -> one kernel `usb 1-1: reset` -> dead camera at the next INIT: static is a confirmed trigger.** Suspect a floating chassis section (3D-printed parts between metal); continuity-check and bond it. (2026-12-01: bonded with frame-to-frame wires; the REV strap was already on.)
 **Dead camera reproduced 11:45 (kernel log intact):** robot idle and carried table -> field,
 kernel reset the camera USB twice, next INIT STREAMING 0 FPS, our close hung, STOP -> app
 restart, hard reboot needed. Dead camera = USB resets while handled/moved (static or cable
