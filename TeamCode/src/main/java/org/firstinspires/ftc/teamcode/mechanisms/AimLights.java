@@ -30,9 +30,9 @@ public class AimLights {
         }
     }
 
-    /** Red, flashing twice a second: the camera has a problem. Call every loop. */
+    /** Red, flashing once a second (0.5 s on, 0.5 s off): the camera has a problem. Call every loop. */
     public void blinkRed() {
-        set((System.nanoTime() / 250_000_000L) % 2 == 0 ? RED : OFF);
+        set((System.nanoTime() / 500_000_000L) % 2 == 0 ? RED : OFF);
     }
 
     /** One of the colors above. */
