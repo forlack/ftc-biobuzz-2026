@@ -39,6 +39,15 @@ to metal):
   let go and re-held it (~1 s), next auton check OK; the teleop one recovered on its own
   (lights white briefly, then normal).
 
+Second run, same day (capture `ftc-camera-20261201-180241-352273`): right after a deploy the
+auton check failed with kernel `Not enough bandwidth for altsetting 5` (the Nov 12 deploy-while-
+streaming problem, not a spark: press STOP before deploying; replug recovered it). Keep-awake
+off: spark -> `reset` + `error -71` -> wedged, replug recovered. Keep-awake on: spark idle and
+spark in Field Centric -> clean `USB disconnect`, re-held, check OK / teleop recovered in ~1 s.
+Same result as the first run. Teleop's camera-problem light changed to flashing white after
+this (red means "aiming, no hive" there). Hardware idea: if the camera is mounted on metal,
+isolate it (printed bracket or nylon screws) so frame static doesn't pass through its board.
+
 Conclusion: the same glitch wedges a sleeping camera (the kernel's reset-resume path) and only
 disconnects an awake one. Keeping it awake prevents the wedge. Static reaches it through the
 frame, so the grounding still matters. No more arc tests (risk to the Control Hub).

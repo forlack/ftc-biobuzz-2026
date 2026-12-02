@@ -12,6 +12,8 @@ import com.qualcomm.robotcore.hardware.ServoImplEx;
 public class AimLights {
     public static final double RED = (1120.0 - 600) / 1800;
     public static final double GREEN = (1500.0 - 600) / 1800;
+    /** goBILDA: anything above 1900 us is solid white. */
+    public static final double WHITE = (2200.0 - 600) / 1800;
     /** Below 1100 us the light is off (goBILDA chart). */
     public static final double OFF = (800.0 - 600) / 1800;
 
@@ -30,9 +32,18 @@ public class AimLights {
         }
     }
 
-    /** Red, flashing once a second (0.5 s on, 0.5 s off): the camera has a problem. Call every loop. */
+    /** Red, flashing once a second (0.5 s on, 0.5 s off): auton INIT, dead camera. Call every loop. */
     public void blinkRed() {
-        set((System.nanoTime() / 500_000_000L) % 2 == 0 ? RED : OFF);
+        blink(RED);
+    }
+
+    /** White, flashing once a second: teleop, camera problem (red there means "aiming, no hive"). */
+    public void blinkWhite() {
+        blink(WHITE);
+    }
+
+    private void blink(double color) {
+        set((System.nanoTime() / 500_000_000L) % 2 == 0 ? color : OFF);
     }
 
     /** One of the colors above. */

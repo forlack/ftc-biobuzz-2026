@@ -137,12 +137,12 @@ public class FieldCentricJava extends LinearOpMode {
     }
 
     /**
-     * Flashing red: camera problem. Off: camera fine (or starting, or off on purpose), aim not held.
+     * Flashing white: camera problem. Off: camera fine (or starting, or off on purpose), aim not held.
      * Solid red / green while aiming: hive not seen / seen.
      */
     private void updateAimLights() {
         if (robot.vision.broken()) {
-            lights.blinkRed(); // No webcam, did not start, or frames stopped: tell the drivers it is down.
+            lights.blinkWhite(); // No webcam, did not start, or frames stopped: tell the drivers it is down.
             return;
         }
         double position = AimLights.RED;
