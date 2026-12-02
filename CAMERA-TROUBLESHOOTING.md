@@ -77,8 +77,8 @@ becomes a new device. Untested.
   right-angle USB-A plug or adapter for clearance and strain-relieve both ends.
 - **Multimeter, battery unplugged:** measure frame to battery negative, and frame to the
   camera's USB shell. Both should read open. A low reading means something electrical touches
-  the frame, which is static's path into the hub. Then bond the floating sections and fit the
-  REV-31-1269 strap (bond first).
+  the frame, which is static's path into the hub. (Update 2026-12-01: the REV-31-1269 strap was
+  already on, and the floating section is now bonded to the main frame.)
 - **Pinpoint on I2C bus 0:** it shares the bus with the built-in IMU that field-centric drive
   reads every loop. Moving it to bus 1 isolates them. No I2C errors in any log; low priority.
 - **Clean in the logs (11-14, 11-28):** no hub dropouts, I2C errors or low-battery warnings;

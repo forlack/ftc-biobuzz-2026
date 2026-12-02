@@ -48,7 +48,7 @@ power-cycling. Code cannot prevent or recover a wedged camera (USB reset experim
 - **Possible fix (prevention, user decides, not built):** keep an open handle on the camera.
 - **Wedge marker:** `status=1(LIBUSB_TRANSFER_ERROR)` ~0.5 s after INIT.
 - **Hardware, top item:** replace the modified camera cable. Then multimeter the frame
-  isolation, bond the floating sections, fit the strap.
+  isolation (strap already on; floating section bonded 2026-12-01).
 - **Proposed, not built:** change the harmful DS text "INIT again to retry" for a stuck
   camera; drive-team rules (no STOP/re-INIT mid-match; align, then auton INIT last).
 - **Settings backup:** the repo `settings/robot.json` is stale (late Oct). Save to robot,
