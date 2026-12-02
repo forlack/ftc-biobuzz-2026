@@ -54,6 +54,15 @@ power-cycling. Code cannot prevent or recover a wedged camera (USB reset experim
 - **Settings backup:** the repo `settings/robot.json` is stale (late Oct). Save to robot,
   `./robot-sync pull`, commit.
 
+**Camera kept awake (2026-12-01, deployed, robot-tested):** sysfs confirmed autosuspend
+(`power/control` auto, delay 2000 ms, `runtime_status` suspended while idle).
+`dashboard/android/CameraKeepAwake` holds the webcam's USB device open from app start
+(`UsbManager.openDevice`, no interface claimed), so it never sleeps; lets go on unplug/reset and
+re-opens; `Vision.KEEP_CAMERA_AWAKE` (default on) switches it. Robot tests passed: idle ->
+`active`, INIT streams normally, still `active` after STOP, switch off -> `suspended`. Whether
+it prevents the wedge is only provable over practices/matches (the wiggle no longer reproduced
+the failure after the reseat).
+
 **Parked ideas (user):** auton "wait for tip" with a recovery sequence if the CELL didn't tip
 (needs the camera in the auton and branching in the auton format; later). Option: keep the
 camera streaming from auton INIT (only if a handling-while-streaming experiment shows it

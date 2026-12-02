@@ -67,6 +67,12 @@ public class Vision implements Mechanism {
      * The camera normally starts in 1.2-2.0 s.
      */
     public static double CLOSE_DEAD_CAMERA_SECONDS = 4;
+    /**
+     * On: the app keeps the webcam's USB device open, so Linux never puts it to sleep
+     * (autosuspend after 2 s idle). A USB glitch while the camera slept wedged it until a power
+     * cycle; awake, a glitch disconnects cleanly. Done by dashboard/android/CameraKeepAwake.
+     */
+    public static boolean KEEP_CAMERA_AWAKE = true;
     /** The aim lights stay green this long after the hive was last seen (far tags flicker). */
     public static double SEEN_HOLD_SECONDS = 2;
     /**
