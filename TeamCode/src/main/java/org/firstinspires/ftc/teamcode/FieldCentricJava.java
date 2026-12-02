@@ -40,9 +40,7 @@ public class FieldCentricJava extends LinearOpMode {
     private Gamepad drive;
     private Gamepad operate;
 
-    // goBILDA PWM RGB indicators, Control Hub servo ports 2 and 3.
-    // Explicit 600–2400 us range: red 1120 us (above off threshold), green 1500 us,
-    // white 2200 us (goBILDA: anything above 1900 us is solid white).
+    // goBILDA PWM RGB indicators, Control Hub servo ports 2 and 3 (colors in mechanisms/AimLights).
     private AimLights lights;
 
     // Must be ABOVE the buttons -- they register themselves during construction.
@@ -138,13 +136,18 @@ public class FieldCentricJava extends LinearOpMode {
         buttons.update();
     }
 
-    /** White: camera down. Off: camera fine, aim not held (no detection). Red/green while aiming: hive not seen / seen. */
+    /**
+     * Flashing red: camera problem. Off: camera fine (or starting, or off on purpose), aim not held.
+     * Solid red / green while aiming: hive not seen / seen.
+     */
     private void updateAimLights() {
+        if (robot.vision.broken()) {
+            lights.blinkRed(); // No webcam, did not start, or frames stopped: tell the drivers it is down.
+            return;
+        }
         double position = AimLights.RED;
-        if (!robot.vision.working()) {
-            position = AimLights.WHITE; // Camera off, failed, or no frames: tell the drivers it is down.
-        } else if (!robot.vision.detecting()) {
-            position = AimLights.OFF; // Camera fine, not looking for tags (aim not held).
+        if (!robot.vision.working() || !robot.vision.detecting()) {
+            position = AimLights.OFF; // Starting, off on purpose, or not looking for tags (aim not held).
         } else if (robot.vision.seenRecently()) {
             position = AimLights.GREEN; // Hive seen (held Vision.SEEN_HOLD_SECONDS, far tags flicker), not aligned.
         }

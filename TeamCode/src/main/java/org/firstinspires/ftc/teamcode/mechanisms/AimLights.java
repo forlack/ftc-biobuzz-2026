@@ -12,7 +12,6 @@ import com.qualcomm.robotcore.hardware.ServoImplEx;
 public class AimLights {
     public static final double RED = (1120.0 - 600) / 1800;
     public static final double GREEN = (1500.0 - 600) / 1800;
-    public static final double WHITE = (2200.0 - 600) / 1800;
     /** Below 1100 us the light is off (goBILDA chart). */
     public static final double OFF = (800.0 - 600) / 1800;
 
@@ -29,6 +28,11 @@ public class AimLights {
         if (two != null) {
             two.setPwmRange(new PwmControl.PwmRange(600, 2400));
         }
+    }
+
+    /** Red, flashing twice a second: the camera has a problem. Call every loop. */
+    public void blinkRed() {
+        set((System.nanoTime() / 250_000_000L) % 2 == 0 ? RED : OFF);
     }
 
     /** One of the colors above. */

@@ -45,10 +45,11 @@ public class PedroAutonomous extends OpMode {
     /** Which route file in autos/ to run, without ".json". Chosen in the dashboard or with the D-pad at INIT. */
     public static String ROUTE = "saturday";
     /**
-     * At INIT, open the camera just long enough to see frames arrive: then the lights turn green
-     * (good to go) and the camera closes (the auton does not use it). No frames in CAMERA_CHECK_SECONDS: the
-     * lights blink red and the camera is dead, so power-cycle the robot before the match (a
-     * dead camera cannot be fixed in software, and it would restart the app at the auton's STOP).
+     * At INIT, open the camera just long enough to see frames arrive (lights off meanwhile, about
+     * 1 s): then the lights turn green (good to go) and the camera closes (the auton does not use
+     * it). No frames in CAMERA_CHECK_SECONDS: the lights flash red and the camera is dead, so
+     * unplug and replug the camera or power-cycle the robot before the match (a dead camera cannot
+     * be fixed in software, and it would restart the app at the auton's STOP).
      */
     public static boolean CAMERA_CHECK = true;
     public static double CAMERA_CHECK_SECONDS = 4;
@@ -118,13 +119,11 @@ public class PedroAutonomous extends OpMode {
             }
         }
         if (cameraState.equals("DEAD")) {
-            lights.set((now / 250_000_000L) % 2 == 0 ? AimLights.RED : AimLights.OFF);   // blink red
-        } else if (cameraState.equals("checking")) {
-            lights.set(AimLights.WHITE);
+            lights.blinkRed();
         } else if (cameraState.equals("ok")) {
             lights.set(AimLights.GREEN);   // good to go
         } else {
-            lights.set(AimLights.OFF);
+            lights.set(AimLights.OFF);     // checking (about 1 s), or the check is off
         }
     }
 

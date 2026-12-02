@@ -1,6 +1,6 @@
 # Camera failures and robot restarts — investigation log
 
-Updated 2026-11-28. Team 24621 Total Chaos.
+Updated 2026-12-01. Team 24621 Total Chaos.
 
 ## Summary (end of 2026-11-28)
 
@@ -15,9 +15,33 @@ Next: the grounding test (handle the idle robot under `./camera-log`); if it sti
 known-good cable. Details and every capture below.
 
 **Review (end of 2026-11-28): leading hypothesis for why the glitch wedges the camera only while
-idle: USB autosuspend.** Unconfirmed until the sysfs check below. The trigger is still a wiring
+idle: USB autosuspend.** Confirmed and fixed 2026-12-01 (next section). The trigger is still a wiring
 or static glitch; autosuspend would explain why that glitch wedges the camera instead of
 clearing itself.
+
+## 2026-12-01: autosuspend confirmed, keep-awake fix proven with an arc lighter
+
+sysfs on the robot: `power/control` auto, `autosuspend_delay_ms` 2000, `runtime_status`
+suspended while idle. Fix: `dashboard/android/CameraKeepAwake` holds the webcam's USB device open
+from app start (no interface claimed), so it never sleeps; `Vision.KEEP_CAMERA_AWAKE` switches it.
+Robot checks passed: idle `active`, INIT streams normally, `active` after STOP, switch off ->
+`suspended`.
+
+Arc-lighter test (capture `logs/2026-12-01/ftc-camera-20261201-173006-395968`, a small USB arc
+lighter held close to frame metal near the camera cable / hub plug; it did nothing until close
+to metal):
+- Keep-awake **off**, camera asleep. 17:33: `usb 1-1: reset`, `device not accepting address 2,
+  error -71`, `xhci_drop_endpoint called with disabled ep` (the 11-28 fingerprint); power-cycled.
+  17:43: `usb 1-1: reset` again; auton INIT check "no frames. Power-cycle the robot". **Unplug
+  and replug recovered it**: new device number, next INIT check OK.
+- Keep-awake **on**, camera awake. 17:45, 17:46 (idle) and 17:48 (teleop streaming): each time
+  a plain `USB disconnect` and re-enumeration as a new device within ~0.5 s, CameraKeepAwake
+  let go and re-held it (~1 s), next auton check OK; the teleop one recovered on its own
+  (lights white briefly, then normal).
+
+Conclusion: the same glitch wedges a sleeping camera (the kernel's reset-resume path) and only
+disconnects an awake one. Keeping it awake prevents the wedge. Static reaches it through the
+frame, so the grounding still matters. No more arc tests (risk to the Control Hub).
 
 ## 2026-11-28 review: USB autosuspend, persist, and the idle wedge
 

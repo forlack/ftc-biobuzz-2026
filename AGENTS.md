@@ -6,12 +6,29 @@ Last updated: 2026-12-01
 
 ---
 
-## Current state (end of 2026-11-28). Read this first.
+## Current state (2026-12-01). Read this first.
+
+**Camera wedge: cause proven and fixed (2026-12-01, arc-lighter test, capture
+`logs/2026-12-01/ftc-camera-20261201-173006-395968`).** A small USB arc lighter held close to
+frame metal near the camera cable. `KEEP_CAMERA_AWAKE` off (camera asleep): 2 of 2 glitches
+wedged it (kernel `usb 1-1: reset`, `error -71`, `xhci_drop_endpoint`; auton check "no frames").
+On (camera awake): 3 of 3 glitches were a plain `USB disconnect` + re-enumeration as a new
+device; CameraKeepAwake re-held it in ~1 s, the next auton check was OK, and one glitch during
+teleop streaming recovered by itself. **Unplug + replug the camera recovers a wedged camera**
+(new: previously only a power cycle was known). The arc only did anything close to metal:
+static enters through the frame. No more arc tests (risk to the Control Hub).
+
+**Lights (2026-12-01, built, not deployed):** no white any more. Auton INIT: off while checking
+(~1 s), green = good, flashing red = dead camera. Teleop: flashing red only for a camera problem
+(`Vision.broken()`: no webcam, did not start, no first frame within 3 s, or frames stopped; not
+while starting or when off on purpose), otherwise off; solid red / green only while aiming
+(hive not seen / seen). Detection only while aiming stays (user asked; recommended keeping).
+
 
 **On the robot (user deployed):** leak fix, 1 AprilTag thread, detection only while aiming,
 dead-camera background close, distance-based flywheel RPM (user: "works well"), far-shot fixes
 (median distance, sticky CELL, 2 s green hold, decimation 2 while aiming; user: "can see much
-better"), auton INIT camera check (green / blinking red) and shared `AimLights`. **Not saved
+better"), auton INIT camera check (green / flashing red), shared `AimLights`, CameraKeepAwake. **Not saved
 yet:** the user has not pressed **Save to robot** since deploying, so the new settings run on
 their code defaults (missing keys keep the default) and any live Tune edits are lost on restart.
 Next time connected: check values on the Tune tab, then Save to robot (robot.json on the robot
@@ -22,7 +39,7 @@ the robot is **idle (camera closed) and being handled**: carrying, cable/connect
 swapping parts, a static spark. Kernel fingerprint: `usb 1-1: reset`, often `device not
 accepting address 2, error -71`, then `xhci_drop_endpoint called with disabled ep`. The camera
 is then wedged: next INIT STREAMING 0 FPS, any close hangs, STOP restarts the app, Restart
-Robot does not help, only a power cycle (replug untested for the wedged case). No failure
+Robot does not help; a power cycle or (2026-12-01) unplug + replug the camera recovers it. No failure
 while driving all day; the one glitch while streaming (11:24 wall hit) was a clean disconnect
 the SDK recovered, and a hand unplug while streaming also recovered cleanly. Static is a
 confirmed trigger (spark at 13:02); connector handling reproduces it too (hands on the
@@ -35,9 +52,9 @@ carry/handle/wiggle the connector as before, auton INIT after each round; pass =
 and no `usb 1-1: reset` / `error -71`. **If it still fails (hardware):** known-good camera
 cable, then check every 3D-printed joint has a bond wire across it (continuity to the frame). **Procedure:** carry powered off; auton INIT
 camera check;
-white/blinking red -> power-cycle before the match; `./match-log` after any failure before
-power-cycling. Code cannot prevent or recover a wedged camera (USB reset experiment failed
-2026-11-07; the app has no root).
+flashing red -> replug the camera (or power-cycle), INIT again, before the match; `./match-log` after any failure before
+power-cycling. Code cannot recover a wedged camera (USB reset experiment failed 2026-11-07;
+the app has no root), but keeping it awake (CameraKeepAwake) prevents the wedge.
 
 **Review findings (end of 2026-11-28; details in CAMERA-TROUBLESHOOTING.md "2026-11-28 review"):**
 - **Leading hypothesis for the idle-only wedge: USB autosuspend plus persist.** The kernel's
@@ -76,10 +93,10 @@ pushes from home. Dashboard e2e needs `CHROME=` pointing at the Playwright Chrom
 ## Auton INIT camera check (2026-11-28, deployed)
 
 `PedroAutonomous.CAMERA_CHECK` (default on, skipped if `Vision.VISION_ON` is off): auton INIT
-opens the camera only to check frames arrive. Lights: white while checking (up to
+opens the camera only to check frames arrive. Lights: off while checking (up to
 `CAMERA_CHECK_SECONDS`, 4), then **green = good to go** (the camera is closed again in the
-background; the auton does not use it) or **blinking red = dead camera, power-cycle before the
-match** (DS: "CAMERA DEAD"). At START the lights go off (solid red if dead). Why: matches
+background; the auton does not use it) or **flashing red = dead camera, replug it or power-cycle before
+the match** (DS: "CAMERA DEAD"). At START the lights go off (solid red if dead). Why: matches
 start with auton INIT, and every dead camera on 2026-11-28 came from a USB glitch while idle;
 a dead camera left open would restart the app at the auton's STOP, so the rule is no
 exceptions. Lights moved to `mechanisms/AimLights` (shared with teleop, tryGet).

@@ -347,6 +347,30 @@ public class Vision implements Mechanism {
         return System.nanoTime() - frame < CAMERA_DEAD_NANOS;
     }
 
+    /** A starting camera sends its first frame in 1.2-2.0 s; give it this long before calling it broken. */
+    private static final long CAMERA_START_NANOS = 3_000_000_000L;
+
+    /**
+     * True when the camera should be working but isn't: no webcam, it did not start, no first
+     * frame within 3 s, or frames stopped. False while it starts, and when it is off on purpose
+     * (VISION_ON off, or not used by this OpMode).
+     */
+    public boolean broken() {
+        if (closed) {
+            return false;
+        }
+        if (portal == null) {
+            return !problem.startsWith("off");
+        }
+        if (working()) {
+            return false;
+        }
+        if (SharedProcessor.lastFrameNanos() < openedNanos) {
+            return System.nanoTime() - openedNanos > CAMERA_START_NANOS;   // no frame yet this session
+        }
+        return true;   // frames stopped
+    }
+
     private long nextDiagnostic;
 
     @Override
