@@ -117,3 +117,22 @@ The [November 28 tuning record](history.md#distance-based-flywheel-rpm-2026-11-2
 contains the measured RPM points and the far-shot fixes. Current saved values on the
 robot take precedence. After a camera mount change, repeat the range check and RPM
 measurements. Preserve the team's upper-CELL selection behavior.
+
+## Aim lights and camera keep-awake
+
+Read when changing the aim lights, the auton camera check, or camera power handling.
+
+- `mechanisms/AimLights` drives both goBILDA PWM lights (`aimLight1`/`aimLight2`). `blinkRed()`
+  and `blinkWhite()` flash at 1 Hz (0.5 s on, 0.5 s off). Call them every loop.
+- Auton INIT (`PedroAutonomous.CAMERA_CHECK`): off while checking (about 1 s), then green
+  (good) or flashing red (dead camera: replug it or power-cycle before the match).
+- Teleop (`FieldCentricJava.updateAimLights`): flashing white when `Vision.broken()` (no webcam,
+  did not start, no first frame within 3 s, or frames stopped; not while starting or when off on
+  purpose); two green blinks when the camera starts or comes back; otherwise off. While aim is
+  held: solid red = hive not seen, green = seen. Red is never used for a camera fault in teleop,
+  so it can't be mistaken for "no hive".
+- `dashboard/android/CameraKeepAwake` (Android-only source set, not in the simulator) holds the
+  webcam's USB device open from app start so Linux never autosuspends it; it re-opens after an
+  unplug or reset. Switch: `Vision.KEEP_CAMERA_AWAKE` (default on). Check on the robot:
+  `adb shell cat /sys/bus/usb/devices/1-1/power/runtime_status` says `active` while idle.
+  Why: see the 2026-12-01 section of [CAMERA-TROUBLESHOOTING.md](../CAMERA-TROUBLESHOOTING.md).

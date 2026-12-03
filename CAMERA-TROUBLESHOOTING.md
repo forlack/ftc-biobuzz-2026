@@ -95,7 +95,7 @@ adb shell cat /sys/bus/usb/devices/1-1/power/control /sys/bus/usb/devices/1-1/po
 Hypothesis predicts idle `auto`, `suspended`, `1`, ~`2000`; streaming `active`. If idle shows
 `on` or `active`, or persist is `0`, the hypothesis is wrong.
 
-**If confirmed, possible fix (not built; the user decides):** a small background piece in the
+**If confirmed, possible fix (built 2026-12-01 as CameraKeepAwake and proven; see the 2026-12-01 section):** a small background piece in the
 app keeps a `UsbDeviceConnection` to the camera open (no interfaces claimed, no transfers) and
 reopens it after a re-enumeration. That keeps the camera awake, so an idle glitch should take
 the clean disconnect path, as at 11:24. It would also cover the auton and the
@@ -120,7 +120,7 @@ becomes a new device. Untested.
   than 11-12.
 - **Harmful Driver Station message:** after the background close the Camera line says
   "camera closed. INIT again to retry" (Vision.java). For a wedged camera, STOP restarts the
-  app (~12 s) and the camera is still dead. Proposed (not built): once the close has not
+  app (~12 s) and the camera is still dead. Built the same day (`Vision.deadCameraLine`): once the close has not
   finished after ~1 s, show "CAMERA STUCK: keep driving, don't STOP or re-INIT, power-cycle
   after".
 - **Drive-team rules:**

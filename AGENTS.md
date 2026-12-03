@@ -8,6 +8,7 @@ Team 24621's FTC SDK fork for BIOBUZZ. Open the repository root containing `sett
 - Ask before changing code. Commit and push only when requested. Check `git status` before committing because the team edits files between reviews. Build the exact code being committed and push only after the build exits successfully.
 - The user runs Wi-Fi deploys from their own terminal. Joining the robot network drops the agent's internet. USB is available when explicitly authorized.
 - Keep team OpModes and mechanisms in `TeamCode/` and leave the upstream `FtcRobotController/` module alone. Keep Java method bodies on separate lines. Use the checked-in hardware map and confirm hardware changes with the team.
+- Fix the cause with small, readable changes. Don't pile on defensive guard code. Background threads catch `Throwable`, because an uncaught exception on any thread restarts the app. The dashboard must never sit on the robot's critical path.
 
 ## Commands
 
@@ -41,7 +42,7 @@ Run from the repository root.
 - [README.md](README.md) for first setup, Control Hub deployment, and robot data files.
 - [docs/toolchain-and-deploy.md](docs/toolchain-and-deploy.md) for build files, JDK setup, and adb troubleshooting.
 - [docs/hardware.md](docs/hardware.md) for wiring sources, odometry mounting, and hardware checks.
-- [docs/robot-code.md](docs/robot-code.md) for Pedro tuning, the autonomous state machine, and velocity motors.
+- [docs/robot-code.md](docs/robot-code.md) for Pedro tuning, the autonomous state machine, velocity motors, aim lights, and camera keep-awake.
 - [settings/README.md](settings/README.md) for saved settings and live switches.
 - [dashboard/README.md](dashboard/README.md), [developer guide](dashboard/DEVELOPER.md), and [robot checklist](dashboard/ROBOT-TEST.md) for dashboard, simulator, and robot testing.
 - [CAMERA-TROUBLESHOOTING.md](CAMERA-TROUBLESHOOTING.md) for vision, USB recovery, and evidence.

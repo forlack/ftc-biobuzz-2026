@@ -4,11 +4,25 @@ Dated notes from the robot, dashboard, and SDK work. Setup details and open item
 in these entries reflect their dates. Start with the [handoff](../.ctx/handoff.md)
 for current status and the [agent guide](../AGENTS.md) for current commands.
 
+- [Camera wedge fixed, comp-ready-2](#camera-wedge-fixed-and-proven-comp-ready-2-2026-12-01)
 - [November camera and flywheel work](#auton-init-camera-check-2026-11-28-deployed)
 - [Webcam and hardware map changes](#webcam-and-hardware-map--2026-10-31)
 - [Dashboard and simulator rollout](#total-chaos-dashboard--simulator--2026-10-23-built-on-branch-dashboard-merged-into-main-2026-10-25-a56f46e)
 - [SDK and toolchain history](#sdk-and-toolchain-history)
 - [Pedro tuning history](#pedro-tuning-history)
+
+## Camera wedge fixed and proven; comp-ready-2 (2026-12-01)
+
+- sysfs showed the webcam autosuspends after 2 s idle. `CameraKeepAwake` built, deployed and
+  robot-tested (idle stays `active`).
+- Two arc-lighter runs: camera asleep, every spark wedged it (`usb 1-1: reset`, `error -71`);
+  awake, every spark was a clean disconnect and reconnect, recovered in about 1 s, including
+  while streaming in teleop. Unplug + replug recovers a wedged camera. Details:
+  [CAMERA-TROUBLESHOOTING.md](../CAMERA-TROUBLESHOOTING.md).
+- Floating chassis section bonded with frame-to-frame wires (REV strap was already on). Handling
+  and wiggling the idle robot no longer reproduced a failure.
+- New lights deployed and tested (see [robot-code.md](robot-code.md)). `da73290` tagged
+  `comp-ready-2`.
 
 ## Auton INIT camera check (2026-11-28, deployed)
 
