@@ -3,8 +3,8 @@
 Robot code for FIRST Tech Challenge team 24621, Total Chaos.
 
 This is a **fork of the official [FTC Robot Controller SDK](https://github.com/FIRST-Tech-Challenge/FtcRobotController)**.
-Everything outside `TeamCode/` is FIRST's code, unmodified except for two build files
-(see [AGENTS.md](AGENTS.md#repo-modifications-vs-stock-sdk)).
+Team robot code lives in `TeamCode/`. See the [toolchain notes](docs/toolchain-and-deploy.md#repo-modifications-vs-stock-sdk)
+for the Gradle changes that integrate Pedro and the dashboard.
 
 | | |
 |---|---|
@@ -22,8 +22,8 @@ copy here:
 - [SDK releases and changelogs](https://github.com/FIRST-Tech-Challenge/FtcRobotController/releases)
 - [FTC documentation](https://ftc-docs.firstinspires.org/)
 
-Current tuning targets the competition robot. Historical test-platform measurements
-in AGENTS.md must not replace the current values in `pedro/Constants.java`.
+Current tuning targets the competition robot. Keep the competition values in
+`pedro/Constants.java` when consulting [test-platform measurements](docs/hardware.md).
 
 ## Robot data files
 
@@ -49,7 +49,7 @@ not have yet (never replacing one); `-m` also uploads the hardware XML.
 2. Clone this repo and open the **`FtcRobotController/`** folder — the one with
    `settings.gradle`, not its parent.
 3. **Select Android Studio’s Embedded JDK before the first sync** (Settings → Build Tools → Gradle).
-   See [AGENTS.md](AGENTS.md) for why.
+   See the [JDK setup notes](docs/toolchain-and-deploy.md#the-jdk-gotcha--resolved-as-of-sdk-120).
 4. Sync. Gradle, the FTC SDK and Pedro download automatically.
 
 ### Deploy over USB
@@ -276,7 +276,7 @@ All team code lives in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/`.
 | `helpers.LocalizationCheck` | Localization Check | Diagnostics | Pinpoint direction and distance check |
 | `helpers.FlywheelTuner` | Flywheel Tuner | Diagnostics | Cycles the flywheels low/target until STOP; tune F, P, I, D live on the Tune tab and watch time to ready |
 | `PedroAutonomous` | Pedro Pathing Autonomous | Autonomous | SD-card Pedro export: shoot, then park |
-| `pedroPathing.Tuning` | Tuning | — | Official Pedro tuning suite |
+| `pedro.Tuning` | AutoTune web page | — | Pedro tuning procedures, enabled with `-Ptuning` |
 
 ## The teleop framework
 
@@ -315,9 +315,8 @@ between iterations. Use a state machine instead — `PedroAutonomous` is the wor
 
 ## More detail
 
-[AGENTS.md](AGENTS.md) is the real documentation — hardware and wiring, the toolchain,
-tuning results and how they were measured, Pedro setup, naming and comment
-conventions, and the gotchas that have already cost us time.
+[AGENTS.md](AGENTS.md) lists project rules, common commands, and links to the hardware,
+toolchain, and tuning notes.
 
 ## License
 

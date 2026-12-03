@@ -97,8 +97,8 @@ instructions.
 
 ## Going deeper
 
-- `AGENTS.md` in the repo root — our hardware, tuning numbers, and every mistake we have
-  already made and fixed.
+- `AGENTS.md` in the repo root lists our rules, commands, and links to hardware, tuning,
+  and troubleshooting notes.
 - FIRST's example OpModes: `FtcRobotController/java/org.firstinspires.ftc.robotcontroller/external/samples`.
   Their naming tells you what each one is for — `Basic`, `Sensor`, `Robot`, `Concept` — and
   `sample_conventions.md` in that folder explains the system.
