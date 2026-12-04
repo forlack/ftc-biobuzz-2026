@@ -4,12 +4,25 @@ Dated notes from the robot, dashboard, and SDK work. Setup details and open item
 in these entries reflect their dates. Start with the [handoff](../.ctx/handoff.md)
 for current status and the [agent guide](../AGENTS.md) for current commands.
 
+- [Auto aim picks the lower hive](#auto-aim-sometimes-picks-the-lower-hive-2026-12-03)
 - [Camera wedge fixed, comp-ready-2](#camera-wedge-fixed-and-proven-comp-ready-2-2026-12-01)
 - [November camera and flywheel work](#auton-init-camera-check-2026-11-28-deployed)
 - [Webcam and hardware map changes](#webcam-and-hardware-map--2026-10-31)
 - [Dashboard and simulator rollout](#total-chaos-dashboard--simulator--2026-10-23-built-on-branch-dashboard-merged-into-main-2026-10-25-a56f46e)
 - [SDK and toolchain history](#sdk-and-toolchain-history)
 - [Pedro tuning history](#pedro-tuning-history)
+
+## Auto aim sometimes picks the lower hive (2026-12-03)
+
+- Reported: auto aim sometimes aims at a down CELL, and `Hive Y height in` looks wrong.
+  Not a resolution change: 640x480 and the factory lens intrinsics are unchanged since
+  `da92596`. Likely cause (user agreed): `Vision.CAMERA_PITCH_UP_DEG` (30) no longer matches the
+  mount. A tilt error lifts heights by about range x sin(error), so a down CELL (~30.2 in)
+  crosses `HIVE_UP_MIN_HEIGHT_IN` (38) at ~5 deg off at 90 in. Up/down should differ by ~15 in
+  at any range; heights that grow with range mean pitch, a constant offset means camera height
+  or the cluster-origin offset. Real robot up/down heights were never recorded (ROBOT-TEST W5).
+- Camera exposure and gain are not set in code (camera auto). SDK 12.0 has no contrast control.
+  Manual short exposure plus gain was offered as Tune settings; the user declined for now.
 
 ## Camera wedge fixed and proven; comp-ready-2 (2026-12-01)
 
