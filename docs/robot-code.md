@@ -118,6 +118,17 @@ contains the measured RPM points and the far-shot fixes. Current saved values on
 robot take precedence. After a camera mount change, repeat the range check and RPM
 measurements. Preserve the team's upper-CELL selection behavior.
 
+The up/down split is very sensitive to the camera's tilt. Hive heights come from
+`CAMERA_PITCH_UP_DEG`, and a tilt error moves them by about range x sin(error): ~0.7 in per
+degree at 40 in, ~1.6 in at 90 in, ~2.1 in at 120 in. A down CELL (~30.2 in) sits only ~8 in
+below the 38 in cutoff, so ~5 deg of tilt at 90 in (~4 deg at 120 in) makes it read as up.
+On 2026-12-03 a moved mount did exactly that; re-adjusting the camera fixed it.
+- Keep the mount rigid (two fasteners or a pin, no slot to rotate in, threadlocker) and keep
+  a paint-pen witness mark across bracket and frame for a quick pre-match check.
+- After any bump or repair: facing an up CELL, `Hive Y height in` should read ~45 in at every
+  range. Heights that grow with range mean the tilt changed; a constant offset means camera
+  height. Distance RPM uses the same geometry, so re-check its two points after a mount change.
+
 ## Aim lights and camera keep-awake
 
 Read when changing the aim lights, the auton camera check, or camera power handling.

@@ -14,6 +14,8 @@ for current status and the [agent guide](../AGENTS.md) for current commands.
 
 ## Auto aim sometimes picks the lower hive (2026-12-03)
 
+- **Resolved 2026-12-04:** the camera mount had moved. The user physically re-adjusted the
+  camera (no setting changed) and auto aim picks the upper CELL correctly again.
 - Reported: auto aim sometimes aims at a down CELL, and `Hive Y height in` looks wrong.
   Not a resolution change: 640x480 and the factory lens intrinsics are unchanged since
   `da92596`. Likely cause (user agreed): `Vision.CAMERA_PITCH_UP_DEG` (30) no longer matches the
