@@ -225,10 +225,27 @@ public class MecanumDrive {
         return brakeMode;
     }
 
-    public double getLastStrafe() { return lastStrafe; }
-    public double getLastForward() { return lastForward; }
-    public double getLastTurn() { return lastTurn; }
-    public double getLastFieldX() { return lastFieldX; }
-    public double getLastFieldY() { return lastFieldY; }
-    public double getLastSpeedUsed() { return lastSpeedUsed; }
+    public double getLastStrafe() {
+        return lastStrafe;
+    }
+
+    public double getLastForward() {
+        return lastForward;
+    }
+
+    public double getLastTurn() {
+        return lastTurn;
+    }
+
+    public double getLastFieldX() {
+        return lastFieldX;
+    }
+
+    public double getLastFieldY() {
+        return lastFieldY;
+    }
+
+    public double getLastSpeedUsed() {
+        return lastSpeedUsed;
+    }
 }

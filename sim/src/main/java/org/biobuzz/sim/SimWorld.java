@@ -189,26 +189,42 @@ public class SimWorld {
 
     // ---- What OpMode code uses -------------------------------------------------------
 
-    public synchronized double time() { return time; }
+    public synchronized double time() {
+        return time;
+    }
 
-    public synchronized double battery() { return battery + noise.nextGaussian() * 0.01; }
+    public synchronized double battery() {
+        return battery + noise.nextGaussian() * 0.01;
+    }
 
-    public synchronized void setFeeding(boolean on) { feeding = on; }
+    public synchronized void setFeeding(boolean on) {
+        feeding = on;
+    }
 
-    public synchronized boolean feeding() { return feeding; }
+    public synchronized boolean feeding() {
+        return feeding;
+    }
 
-    public synchronized int shotsFired() { return shotsFired; }
+    public synchronized int shotsFired() {
+        return shotsFired;
+    }
 
-    public synchronized int balls() { return ballsPollen + ballsNectar; }
+    public synchronized int balls() {
+        return ballsPollen + ballsNectar;
+    }
 
     public synchronized void loadBalls(int perSide) {
         ballsPollen = perSide;
         ballsNectar = perSide;
     }
 
-    public synchronized void setStinger(double position) { stinger = position; }
+    public synchronized void setStinger(double position) {
+        stinger = position;
+    }
 
-    public synchronized double stinger() { return stinger; }
+    public synchronized double stinger() {
+        return stinger;
+    }
 
     /** Robot-frame drive powers, the same meaning as Pedro's DrivePowers. */
     public synchronized void setDrivePowers(double forward, double left, double turn) {
@@ -217,9 +233,13 @@ public class SimWorld {
         powerTurn = turn;
     }
 
-    public synchronized double[] pose() { return new double[]{x, y, heading}; }
+    public synchronized double[] pose() {
+        return new double[]{x, y, heading};
+    }
 
-    public synchronized double[] robotVelocity() { return new double[]{vForward, vLeft, omega}; }
+    public synchronized double[] robotVelocity() {
+        return new double[]{vForward, vLeft, omega};
+    }
 
     public synchronized void teleport(double x, double y, double heading) {
         this.x = x;

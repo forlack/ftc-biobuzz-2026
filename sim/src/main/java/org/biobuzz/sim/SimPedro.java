@@ -35,30 +35,43 @@ public final class SimPedro {
             update();
         }
 
-        @Override public void setPose(Pose pose) {
+        @Override
+        public void setPose(Pose pose) {
             world.teleport(pose.x(), pose.y(), pose.heading());
             update();
         }
 
-        @Override public MotionState state() { return state; }
+        @Override
+        public MotionState state() {
+            return state;
+        }
 
-        @Override public void update() {
+        @Override
+        public void update() {
             double[] pose = world.pose();
             double[] velocity = world.robotVelocity();
             state = MotionState.ofTwist(new Pose(pose[0], pose[1], pose[2]),
                     new Twist(velocity[0], velocity[1], velocity[2]));
         }
 
-        @Override public void reset() { setPose(new Pose(0, 0, 0)); }
+        @Override
+        public void reset() {
+            setPose(new Pose(0, 0, 0));
+        }
 
-        @Override public Map<String, Object> debug() { return new HashMap<>(); }
+        @Override
+        public Map<String, Object> debug() {
+            return new HashMap<>();
+        }
     }
 
     /** Acts like the four mecanum motors, with the same power scaling as Pedro's Mecanum. */
     static final class SimDrivetrain implements Drivetrain {
         private final SimWorld world;
 
-        SimDrivetrain(SimWorld world) { this.world = world; }
+        SimDrivetrain(SimWorld world) {
+            this.world = world;
+        }
 
         private static double[] wheels(DrivePowers p) {
             return new double[]{
@@ -69,7 +82,8 @@ public final class SimPedro {
             };
         }
 
-        @Override public void drive(DrivePowers powers, boolean voltageCompensation) {
+        @Override
+        public void drive(DrivePowers powers, boolean voltageCompensation) {
             double[] w = wheels(powers);
             double biggest = 1;
             for (double value : w) biggest = Math.max(biggest, Math.abs(value));
@@ -81,7 +95,8 @@ public final class SimPedro {
         }
 
         /** Largest t in [0, 1] so that base + t * extra keeps every wheel within full power. */
-        @Override public double maxScaling(DrivePowers base, DrivePowers extra) {
+        @Override
+        public double maxScaling(DrivePowers base, DrivePowers extra) {
             double[] b = wheels(base), a = wheels(extra);
             double t = 1;
             for (int i = 0; i < 4; i++) {
@@ -91,13 +106,23 @@ public final class SimPedro {
             return SimWorld.clamp(t, 0, 1);
         }
 
-        @Override public void stop() { world.setDrivePowers(0, 0, 0); }
+        @Override
+        public void stop() {
+            world.setDrivePowers(0, 0, 0);
+        }
 
-        @Override public void stop(boolean brake) { stop(); }
+        @Override
+        public void stop(boolean brake) {
+            stop();
+        }
 
-        @Override public Map<String, Object> debug() { return new HashMap<>(); }
+        @Override
+        public Map<String, Object> debug() {
+            return new HashMap<>();
+        }
 
-        @Override public double interpolateVelocity(double forward, double strafe, double angle) {
+        @Override
+        public double interpolateVelocity(double forward, double strafe, double angle) {
             return 1 / (Math.abs(Math.cos(angle)) / forward + Math.abs(Math.sin(angle)) / strafe);
         }
     }

@@ -47,13 +47,26 @@ public class VelocityMotor {
         F = feedforward;
     }
 
-    public double getP() { return P; }
-    public double getI() { return I; }
-    public double getD() { return D; }
-    public double getF() { return F; }
+    public double getP() {
+        return P;
+    }
+
+    public double getI() {
+        return I;
+    }
+
+    public double getD() {
+        return D;
+    }
+
+    public double getF() {
+        return F;
+    }
 
     /** Hub coefficient readback captured after the most recent setPIDF(). */
-    public PIDFCoefficients getAppliedPIDF() { return appliedPIDF; }
+    public PIDFCoefficients getAppliedPIDF() {
+        return appliedPIDF;
+    }
 
     /** Spin to this speed. 0 = off. */
     public void setTargetRPM(double rpm) {

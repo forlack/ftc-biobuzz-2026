@@ -38,6 +38,7 @@ for current status and the [agent guide](../AGENTS.md) for current commands.
   and wiggling the idle robot no longer reproduced a failure.
 - New lights deployed and tested (see [robot-code.md](robot-code.md)). `da73290` tagged
   `comp-ready-2`.
+- 2026-12-11: no camera crashes reported since `comp-ready-2` went on the robot.
 
 ## Auton INIT camera check (2026-11-28, deployed)
 

@@ -14,9 +14,17 @@ public final class RobotDiagnostics {
     private static final java.util.ArrayDeque<JSONObject> pending = new java.util.ArrayDeque<>();
 
     /** In-memory enqueue only; the dashboard meter flushes to disk once a second. */
-    public static void info(String source, String message) { log("INFO", source, message); }
-    public static void warn(String source, String message) { log("WARN", source, message); }
-    public static void error(String source, String message) { log("ERROR", source, message); }
+    public static void info(String source, String message) {
+        log("INFO", source, message);
+    }
+
+    public static void warn(String source, String message) {
+        log("WARN", source, message);
+    }
+
+    public static void error(String source, String message) {
+        log("ERROR", source, message);
+    }
     public static void error(String source, String message, Throwable error) {
         java.io.StringWriter trace = new java.io.StringWriter();
         error.printStackTrace(new java.io.PrintWriter(trace));

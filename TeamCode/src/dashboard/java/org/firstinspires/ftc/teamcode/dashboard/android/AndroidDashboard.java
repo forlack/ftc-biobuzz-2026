@@ -90,11 +90,18 @@ public final class AndroidDashboard implements RobotHost, OpModeManagerNotifier.
 
     // ---- RobotHost --------------------------------------------------------
 
-    @Override public String robotName() { return "Total Chaos 24621"; }
+    @Override
+    public String robotName() {
+        return "Total Chaos 24621";
+    }
 
-    @Override public boolean simulated() { return false; }
+    @Override
+    public boolean simulated() {
+        return false;
+    }
 
-    @Override public JSONArray opModes() {
+    @Override
+    public JSONArray opModes() {
         JSONArray list = new JSONArray();
         try {
             for (OpModeMeta meta : RegisteredOpModes.getInstance().getOpModes()) {
@@ -110,12 +117,14 @@ public final class AndroidDashboard implements RobotHost, OpModeManagerNotifier.
         return list;
     }
 
-    @Override public String activeOpMode() {
+    @Override
+    public String activeOpMode() {
         String name = opModes.getActiveOpModeName();
         return name == null || name.equals(OpModeManager.DEFAULT_OP_MODE_NAME) ? "" : name;
     }
 
-    @Override public String opModeState() {
+    @Override
+    public String opModeState() {
         if (activeOpMode().isEmpty()) return "stopped";
         // Dashboard starts after a delay and can miss INIT/START notifications.
         // LinearOpMode's own flags are authoritative even for a Driver Station start.
@@ -128,13 +137,23 @@ public final class AndroidDashboard implements RobotHost, OpModeManagerNotifier.
         return state;
     }
 
-    @Override public void initOpMode(String name) { opModes.initOpMode(name); }
+    @Override
+    public void initOpMode(String name) {
+        opModes.initOpMode(name);
+    }
 
-    @Override public void startOpMode() { opModes.startActiveOpMode(); }
+    @Override
+    public void startOpMode() {
+        opModes.startActiveOpMode();
+    }
 
-    @Override public void stopOpMode() { opModes.stopActiveOpMode(); }
+    @Override
+    public void stopOpMode() {
+        opModes.stopActiveOpMode();
+    }
 
-    @Override public double batteryVolts() {
+    @Override
+    public double batteryVolts() {
         try {
             HardwareMap map = opModes.getHardwareMap();
             double lowest = Double.NaN;
@@ -152,7 +171,8 @@ public final class AndroidDashboard implements RobotHost, OpModeManagerNotifier.
     private volatile long activeMapRead;
 
     /** Re-read at most every 5 s: it is asked for twice a second and only changes on the DS. */
-    @Override public String activeHardwareMap() {
+    @Override
+    public String activeHardwareMap() {
         long now = System.currentTimeMillis();
         if (now - activeMapRead < 5000) return activeMap;
         activeMapRead = now;
@@ -166,7 +186,8 @@ public final class AndroidDashboard implements RobotHost, OpModeManagerNotifier.
     }
 
     /** The active OpMode's gamepad1 / gamepad2 fields: memory only, no hub call. */
-    @Override public boolean driverStationGamepad(int number, float[] axes, int[] buttons) {
+    @Override
+    public boolean driverStationGamepad(int number, float[] axes, int[] buttons) {
         OpMode opMode = opModes.getActiveOpMode();
         if (opMode == null || activeOpMode().isEmpty()) return false;
         Gamepad pad = number == 1 ? opMode.gamepad1 : opMode.gamepad2;
@@ -219,7 +240,8 @@ public final class AndroidDashboard implements RobotHost, OpModeManagerNotifier.
         }
     }
 
-    @Override public JSONObject adbStatus() {
+    @Override
+    public JSONObject adbStatus() {
         JSONObject json = new JSONObject();
         try {
             boolean allowed = canChangeAdb(context);
@@ -232,7 +254,8 @@ public final class AndroidDashboard implements RobotHost, OpModeManagerNotifier.
     }
 
     /** adb off, then on again: Android stops adbd and starts a fresh one. */
-    @Override public synchronized String restartAdb() {
+    @Override
+    public synchronized String restartAdb() {
         if (!canChangeAdb(context)) return "Not allowed yet. Run this once while adb works: " + GRANT;
         android.content.ContentResolver resolver = context.getContentResolver();
         try {
@@ -258,7 +281,8 @@ public final class AndroidDashboard implements RobotHost, OpModeManagerNotifier.
                 + "if it stays off, power-cycle the hub.";
     }
 
-    @Override public JSONObject diagnosticMemory() {
+    @Override
+    public JSONObject diagnosticMemory() {
         JSONObject memory = new JSONObject();
         try {
             memory.put("nativeAllocatedBytes", android.os.Debug.getNativeHeapAllocatedSize());
@@ -275,7 +299,8 @@ public final class AndroidDashboard implements RobotHost, OpModeManagerNotifier.
     }
 
     /** No root or permission changes. Android may return only this app's accessible logs. */
-    @Override public String systemLog() throws IOException {
+    @Override
+    public String systemLog() throws IOException {
         Process process = new ProcessBuilder("logcat", "-d", "-b", "all", "-v", "threadtime", "-t", "300", "*:W", "UvcStream:D")
                 .redirectErrorStream(true).start();
         Thread deadline = new Thread(() -> {
@@ -297,11 +322,18 @@ public final class AndroidDashboard implements RobotHost, OpModeManagerNotifier.
         }
     }
 
-    @Override public RobotSettings settings() { return settings; }
+    @Override
+    public RobotSettings settings() {
+        return settings;
+    }
 
-    @Override public Actions actions() { return actions; }
+    @Override
+    public Actions actions() {
+        return actions;
+    }
 
-    @Override public InputStream openWebFile(String path) throws IOException {
+    @Override
+    public InputStream openWebFile(String path) throws IOException {
         try {
             return context.getAssets().open("biobuzz/" + path);
         } catch (FileNotFoundException error) {
@@ -311,17 +343,20 @@ public final class AndroidDashboard implements RobotHost, OpModeManagerNotifier.
 
     // ---- OpMode notifications -------------------------------------------------
 
-    @Override public void onOpModePreInit(OpMode opMode) {
+    @Override
+    public void onOpModePreInit(OpMode opMode) {
         state = "init";
         org.firstinspires.ftc.teamcode.dashboard.RobotDiagnostics.info("OpMode", "INIT " + activeOpMode());
     }
 
-    @Override public void onOpModePreStart(OpMode opMode) {
+    @Override
+    public void onOpModePreStart(OpMode opMode) {
         state = "running";
         org.firstinspires.ftc.teamcode.dashboard.RobotDiagnostics.info("OpMode", "START " + activeOpMode());
     }
 
-    @Override public void onOpModePostStop(OpMode opMode) {
+    @Override
+    public void onOpModePostStop(OpMode opMode) {
         state = "stopped";
         org.firstinspires.ftc.teamcode.dashboard.RobotDiagnostics.info("OpMode", "STOP " + opMode.getClass().getSimpleName());
     }

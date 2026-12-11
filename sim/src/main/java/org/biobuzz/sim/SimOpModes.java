@@ -92,29 +92,72 @@ public final class SimOpModes {
         boolean intakeOn, intakeReverse, flywheelsOn, stingerDown;
         double pollenF, nectarF;
 
-        SimMechanisms(SimWorld world) { this.world = world; }
+        SimMechanisms(SimWorld world) {
+            this.world = world;
+        }
 
         void intake(boolean on) {
             intakeOn = on;
             intakeReverse = false;
         }
-        void flywheels(boolean on) { flywheelsOn = on; }
-        void triggers(boolean on) { world.setFeeding(on); }
-        void stinger(boolean down) { stingerDown = down; }
+
+        void flywheels(boolean on) {
+            flywheelsOn = on;
+        }
+
+        void triggers(boolean on) {
+            world.setFeeding(on);
+        }
+
+        void stinger(boolean down) {
+            stingerDown = down;
+        }
 
         // The real mechanisms' auton functions, simulated (names as in mechanisms/).
-        @AutoFunction(name = "intakeOn") public void intakeOn() { intake(true); }
-        @AutoFunction(name = "intakeOff") public void intakeOff() { intake(false); }
+        @AutoFunction(name = "intakeOn")
+        public void intakeOn() {
+            intake(true);
+        }
+
+        @AutoFunction(name = "intakeOff")
+        public void intakeOff() {
+            intake(false);
+        }
+
         @AutoFunction(name = "intakeReverse")
         public void intakeReverse() {
             intakeReverse = true;
         }
-        @AutoFunction(name = "flywheelsOn") public void flywheelsOn() { flywheels(true); }
-        @AutoFunction(name = "flywheelsOff") public void flywheelsOff() { flywheels(false); }
-        @AutoFunction(name = "triggersOn") public void triggersOn() { triggers(true); }
-        @AutoFunction(name = "triggersOff") public void triggersOff() { triggers(false); }
-        @AutoFunction(name = "deployStinger") public void deployStinger() { stinger(true); }
-        @AutoFunction(name = "stowStinger") public void stowStinger() { stinger(false); }
+
+        @AutoFunction(name = "flywheelsOn")
+        public void flywheelsOn() {
+            flywheels(true);
+        }
+
+        @AutoFunction(name = "flywheelsOff")
+        public void flywheelsOff() {
+            flywheels(false);
+        }
+
+        @AutoFunction(name = "triggersOn")
+        public void triggersOn() {
+            triggers(true);
+        }
+
+        @AutoFunction(name = "triggersOff")
+        public void triggersOff() {
+            triggers(false);
+        }
+
+        @AutoFunction(name = "deployStinger")
+        public void deployStinger() {
+            stinger(true);
+        }
+
+        @AutoFunction(name = "stowStinger")
+        public void stowStinger() {
+            stinger(false);
+        }
 
         @AutoFunction(name = "flywheelsReady")
         public boolean flywheelsReady() {
@@ -268,19 +311,22 @@ public final class SimOpModes {
         private final Button aimButton = buttons.add(() -> driveButtons[VirtualGamepads.Y]);
         private final AimController aim = new AimController();
 
-        @Override public void init() {
+        @Override
+        public void init() {
             settings.load();
             robot = new SimMechanisms(world);
             follower = SimPedro.follower(world);
             Dash.put("Status", "Field Centric (Java) ready. " + settings.status());
         }
 
-        @Override public void start() {
+        @Override
+        public void start() {
             started = world.time();
             headingZero = world.pose()[2];
         }
 
-        @Override public void loop() {
+        @Override
+        public void loop() {
             boolean driving = read(1, drive, driveButtons);
             boolean operating = read(2, operate, operateButtons);
             buttons.update();
@@ -363,7 +409,8 @@ public final class SimOpModes {
             return Math.abs(value) < MecanumDrive.STICK_DEADZONE ? 0.0 : value;
         }
 
-        @Override public void stop() {
+        @Override
+        public void stop() {
             robot.flywheels(false);
             robot.intake(false);
             robot.triggers(false);
@@ -380,7 +427,8 @@ public final class SimOpModes {
         private AutoRoute route;
         private double started;
 
-        @Override public void init() throws Exception {
+        @Override
+        public void init() throws Exception {
             settings.load();
             robot = new SimMechanisms(world);
             File file = RobotFiles.file("autos/" + PedroAutonomous.ROUTE + ".json");
@@ -394,20 +442,23 @@ public final class SimOpModes {
                     + auto.stepCount() + " steps. " + settings.status());
         }
 
-        @Override public void initLoop() {
+        @Override
+        public void initLoop() {
             Pose start = route.start;
             Dash.put("Start", String.format("%.1f, %.1f, %.0f°", start.x(), start.y(), Math.toDegrees(start.heading())));
             common();
         }
 
-        @Override public void start() {
+        @Override
+        public void start() {
             // Same as the real PedroAutonomous: intake and flywheels run the whole match.
             robot.intake(true);
             robot.flywheels(true);
             started = world.time();
         }
 
-        @Override public void loop() {
+        @Override
+        public void loop() {
             follower.update();
             auto.update();
             robot.apply();
@@ -423,7 +474,8 @@ public final class SimOpModes {
             common();
         }
 
-        @Override public void stop() {
+        @Override
+        public void stop() {
             follower.stop();
             robot.flywheels(false);
             robot.intake(false);

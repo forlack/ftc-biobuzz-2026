@@ -52,11 +52,18 @@ public class SimHost implements RobotHost {
         kinds.put(name, kind);
     }
 
-    @Override public String robotName() { return "Total Chaos 24621 (simulator)"; }
+    @Override
+    public String robotName() {
+        return "Total Chaos 24621 (simulator)";
+    }
 
-    @Override public boolean simulated() { return true; }
+    @Override
+    public boolean simulated() {
+        return true;
+    }
 
-    @Override public JSONArray opModes() {
+    @Override
+    public JSONArray opModes() {
         JSONArray list = new JSONArray();
         for (String name : opModes.keySet()) {
             JSONObject item = new JSONObject();
@@ -68,11 +75,18 @@ public class SimHost implements RobotHost {
         return list;
     }
 
-    @Override public String activeOpMode() { return active; }
+    @Override
+    public String activeOpMode() {
+        return active;
+    }
 
-    @Override public String opModeState() { return state; }
+    @Override
+    public String opModeState() {
+        return state;
+    }
 
-    @Override public void initOpMode(String name) throws Exception {
+    @Override
+    public void initOpMode(String name) throws Exception {
         Supplier<SimOpModes.SimOpMode> factory = opModes.get(name);
         if (factory == null) throw new IllegalArgumentException("No OpMode called " + name);
         stopOpMode();
@@ -130,12 +144,14 @@ public class SimHost implements RobotHost {
         }
     }
 
-    @Override public synchronized void startOpMode() {
+    @Override
+    public synchronized void startOpMode() {
         if (current == null) throw new IllegalStateException("INIT an OpMode first");
         state = "running";
     }
 
-    @Override public void stopOpMode() throws InterruptedException {
+    @Override
+    public void stopOpMode() throws InterruptedException {
         Thread running;
         synchronized (this) {
             running = thread;
@@ -146,14 +162,18 @@ public class SimHost implements RobotHost {
         if (running != null) running.join(2000);
     }
 
-    @Override public double batteryVolts() { return world.battery(); }
+    @Override
+    public double batteryVolts() {
+        return world.battery();
+    }
 
     /** Like the Robot Controller's remembered active config, kept next to the sim's SD card. */
     private static File activeMapFile() {
         return new File(org.firstinspires.ftc.teamcode.lib.RobotFiles.root(), ".sim-active-config");
     }
 
-    @Override public String activeHardwareMap() {
+    @Override
+    public String activeHardwareMap() {
         try {
             String name = new String(java.nio.file.Files.readAllBytes(activeMapFile().toPath()), "UTF-8").trim();
             if (org.firstinspires.ftc.teamcode.lib.RobotFiles.file(name).isFile()) return name;
@@ -163,7 +183,8 @@ public class SimHost implements RobotHost {
         return org.firstinspires.ftc.teamcode.lib.RobotFiles.file("24621-Biobuzz-Main.xml").isFile() ? "24621-Biobuzz-Main.xml" : "";
     }
 
-    @Override public String useHardwareMap(String file) {
+    @Override
+    public String useHardwareMap(String file) {
         try {
             java.nio.file.Files.write(activeMapFile().toPath(), file.getBytes("UTF-8"));
             return null;
@@ -172,11 +193,18 @@ public class SimHost implements RobotHost {
         }
     }
 
-    @Override public RobotSettings settings() { return settings; }
+    @Override
+    public RobotSettings settings() {
+        return settings;
+    }
 
-    @Override public Actions actions() { return catalog; }
+    @Override
+    public Actions actions() {
+        return catalog;
+    }
 
-    @Override public InputStream openWebFile(String path) throws IOException {
+    @Override
+    public InputStream openWebFile(String path) throws IOException {
         File file = new File(webRoot, path);
         if (!file.getCanonicalPath().startsWith(webRoot.getCanonicalPath()) || !file.isFile()) {
             // Made by the build, not in dashboard/web: the Gamepad drawer's controls.json.

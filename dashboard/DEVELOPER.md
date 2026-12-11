@@ -159,7 +159,9 @@ Rules for `@AutoFunction` (details in `lib/AutoFunction.java`):
 - An action returns `void` and only sets what happens next; `update()` does the work. That way
   it can also fire part way along a path.
 - Settings are `double` parameters marked `@AutoFunction.Param(name, label, unit, value, min, max)`;
-  the editor shows a box for each.
+  the editor shows a box for each. Any other parameter (a teleop `reverse(boolean held)`, say)
+  throws when the functions are read, so leave such methods unannotated and add a zero-argument
+  overload for the auton (`Intake.reverse()`).
 - A `boolean` method is a condition (like `flywheelsReady`): not offered in the editor, but
   steps can wait for it. `listed = false` hides an action the same way (`triggersOn`).
 - The name is permanent once an auton uses it: the robot refuses an auton naming a function it

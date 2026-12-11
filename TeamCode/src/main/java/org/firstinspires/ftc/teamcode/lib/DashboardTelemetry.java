@@ -31,53 +31,141 @@ public class DashboardTelemetry implements Telemetry {
                 ? ((DashboardTelemetry) driverStation).driverStation : driverStation;
     }
 
-    @Override public Item addData(String caption, Object value) {
+    @Override
+    public Item addData(String caption, Object value) {
         Dash.put(caption, value);
         return driverStation.addData(caption, value);
     }
 
-    @Override public Item addData(String caption, String format, Object... args) {
+    @Override
+    public Item addData(String caption, String format, Object... args) {
         // One number formatted for drivers ("%.0f RPM") still reaches the charts as a number.
         Dash.put(caption, args.length == 1 && args[0] instanceof Number ? args[0] : String.format(Locale.US, format, args));
         return driverStation.addData(caption, format, args);
     }
 
-    @Override public <T> Item addData(String caption, Func<T> valueProducer) {
+    @Override
+    public <T> Item addData(String caption, Func<T> valueProducer) {
         Dash.put(caption, valueProducer.value());
         return driverStation.addData(caption, valueProducer);
     }
 
-    @Override public <T> Item addData(String caption, String format, Func<T> valueProducer) {
+    @Override
+    public <T> Item addData(String caption, String format, Func<T> valueProducer) {
         Dash.put(caption, valueProducer.value());
         return driverStation.addData(caption, format, valueProducer);
     }
 
     /** Shows this loop's lines on the Driver Station and sends one dashboard frame. */
-    @Override public boolean update() {
+    @Override
+    public boolean update() {
         Dash.frame();
         return driverStation.update();
     }
 
     // Everything else is the Driver Station's own telemetry.
-    @Override public boolean removeItem(Item item) { return driverStation.removeItem(item); }
-    @Override public void clear() { driverStation.clear(); }
-    @Override public void clearAll() { driverStation.clearAll(); }
-    @Override public Object addAction(Runnable action) { return driverStation.addAction(action); }
-    @Override public boolean removeAction(Object token) { return driverStation.removeAction(token); }
-    @Override public void speak(String text) { driverStation.speak(text); }
-    @Override public void speak(String text, String languageCode, String countryCode) { driverStation.speak(text, languageCode, countryCode); }
-    @Override public Line addLine() { return driverStation.addLine(); }
-    @Override public Line addLine(String lineCaption) { return driverStation.addLine(lineCaption); }
-    @Override public boolean removeLine(Line line) { return driverStation.removeLine(line); }
-    @Override public boolean isAutoClear() { return driverStation.isAutoClear(); }
-    @Override public void setAutoClear(boolean autoClear) { driverStation.setAutoClear(autoClear); }
-    @Override public int getMsTransmissionInterval() { return driverStation.getMsTransmissionInterval(); }
-    @Override public void setMsTransmissionInterval(int msTransmissionInterval) { driverStation.setMsTransmissionInterval(msTransmissionInterval); }
-    @Override public String getItemSeparator() { return driverStation.getItemSeparator(); }
-    @Override public void setItemSeparator(String itemSeparator) { driverStation.setItemSeparator(itemSeparator); }
-    @Override public String getCaptionValueSeparator() { return driverStation.getCaptionValueSeparator(); }
-    @Override public void setCaptionValueSeparator(String captionValueSeparator) { driverStation.setCaptionValueSeparator(captionValueSeparator); }
-    @Override public void setDisplayFormat(DisplayFormat displayFormat) { driverStation.setDisplayFormat(displayFormat); }
-    @Override public void setNumDecimalPlaces(int minDecimalPlaces, int maxDecimalPlaces) { driverStation.setNumDecimalPlaces(minDecimalPlaces, maxDecimalPlaces); }
-    @Override public Log log() { return driverStation.log(); }
+    @Override
+    public boolean removeItem(Item item) {
+        return driverStation.removeItem(item);
+    }
+
+    @Override
+    public void clear() {
+        driverStation.clear();
+    }
+
+    @Override
+    public void clearAll() {
+        driverStation.clearAll();
+    }
+
+    @Override
+    public Object addAction(Runnable action) {
+        return driverStation.addAction(action);
+    }
+
+    @Override
+    public boolean removeAction(Object token) {
+        return driverStation.removeAction(token);
+    }
+
+    @Override
+    public void speak(String text) {
+        driverStation.speak(text);
+    }
+
+    @Override
+    public void speak(String text, String languageCode, String countryCode) {
+        driverStation.speak(text, languageCode, countryCode);
+    }
+
+    @Override
+    public Line addLine() {
+        return driverStation.addLine();
+    }
+
+    @Override
+    public Line addLine(String lineCaption) {
+        return driverStation.addLine(lineCaption);
+    }
+
+    @Override
+    public boolean removeLine(Line line) {
+        return driverStation.removeLine(line);
+    }
+
+    @Override
+    public boolean isAutoClear() {
+        return driverStation.isAutoClear();
+    }
+
+    @Override
+    public void setAutoClear(boolean autoClear) {
+        driverStation.setAutoClear(autoClear);
+    }
+
+    @Override
+    public int getMsTransmissionInterval() {
+        return driverStation.getMsTransmissionInterval();
+    }
+
+    @Override
+    public void setMsTransmissionInterval(int msTransmissionInterval) {
+        driverStation.setMsTransmissionInterval(msTransmissionInterval);
+    }
+
+    @Override
+    public String getItemSeparator() {
+        return driverStation.getItemSeparator();
+    }
+
+    @Override
+    public void setItemSeparator(String itemSeparator) {
+        driverStation.setItemSeparator(itemSeparator);
+    }
+
+    @Override
+    public String getCaptionValueSeparator() {
+        return driverStation.getCaptionValueSeparator();
+    }
+
+    @Override
+    public void setCaptionValueSeparator(String captionValueSeparator) {
+        driverStation.setCaptionValueSeparator(captionValueSeparator);
+    }
+
+    @Override
+    public void setDisplayFormat(DisplayFormat displayFormat) {
+        driverStation.setDisplayFormat(displayFormat);
+    }
+
+    @Override
+    public void setNumDecimalPlaces(int minDecimalPlaces, int maxDecimalPlaces) {
+        driverStation.setNumDecimalPlaces(minDecimalPlaces, maxDecimalPlaces);
+    }
+
+    @Override
+    public Log log() {
+        return driverStation.log();
+    }
 }
