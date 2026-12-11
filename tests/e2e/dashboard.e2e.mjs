@@ -674,7 +674,7 @@ try {
   // The functions come from the mechanisms' @AutoFunction methods: the same list as before.
   const functionNames = (await api('/api/actions')).data.map((a) => a.name).sort();
   check(JSON.stringify(functionNames) === JSON.stringify(['deployStinger', 'flywheelsOff', 'flywheelsOn', 'intakeOff', 'intakeOn',
-    'shoot', 'stowStinger', 'turnTo', 'wait', 'waitForFlywheels']),
+    'intakeReverse', 'shoot', 'stowStinger', 'turnTo', 'wait', 'waitForFlywheels']),
     `the Auton Sequence offers the mechanisms' functions plus the steps, nothing hidden (${functionNames.join(', ')})`);
   check(await b.eval(`!document.querySelector('[data-tab="paths"]') && !document.getElementById('visualizer')`),
     'the old Pedro tab is gone (the Auton tab is the path editor)');

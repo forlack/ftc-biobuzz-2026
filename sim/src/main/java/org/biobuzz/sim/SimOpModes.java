@@ -94,7 +94,10 @@ public final class SimOpModes {
 
         SimMechanisms(SimWorld world) { this.world = world; }
 
-        void intake(boolean on) { intakeOn = on; }
+        void intake(boolean on) {
+            intakeOn = on;
+            intakeReverse = false;
+        }
         void flywheels(boolean on) { flywheelsOn = on; }
         void triggers(boolean on) { world.setFeeding(on); }
         void stinger(boolean down) { stingerDown = down; }
@@ -102,6 +105,10 @@ public final class SimOpModes {
         // The real mechanisms' auton functions, simulated (names as in mechanisms/).
         @AutoFunction(name = "intakeOn") public void intakeOn() { intake(true); }
         @AutoFunction(name = "intakeOff") public void intakeOff() { intake(false); }
+        @AutoFunction(name = "intakeReverse")
+        public void intakeReverse() {
+            intakeReverse = true;
+        }
         @AutoFunction(name = "flywheelsOn") public void flywheelsOn() { flywheels(true); }
         @AutoFunction(name = "flywheelsOff") public void flywheelsOff() { flywheels(false); }
         @AutoFunction(name = "triggersOn") public void triggersOn() { triggers(true); }

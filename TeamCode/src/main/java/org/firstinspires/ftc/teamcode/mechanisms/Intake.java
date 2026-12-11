@@ -33,11 +33,13 @@ public class Intake implements Mechanism {
     @AutoFunction(name = "intakeOn", label = "intake on", help = "Start the intake.")
     public void on() {
         on = true;
+        reverse = false;
     }
 
     @AutoFunction(name = "intakeOff", label = "intake off", help = "Stop the intake.")
     public void off() {
         on = false;
+        reverse = false;
     }
 
     public void set(boolean on) {
@@ -48,7 +50,13 @@ public class Intake implements Mechanism {
         return on;
     }
 
-    /** While true the intake runs backwards, whatever on/off says; letting go goes back to that. */
+    /** Auton: run the intake backwards until intakeOn or intakeOff. */
+    @AutoFunction(name = "intakeReverse", label = "intake reverse", help = "Reverse the intake.")
+    public void reverse() {
+        reverse = true;
+    }
+
+    /** Teleop (unannotated: an auton function can't take a boolean). While true the intake runs backwards, whatever on/off says; letting go goes back to that. */
     public void reverse(boolean held) {
         reverse = held;
     }
