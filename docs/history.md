@@ -17,8 +17,12 @@ for current status and the [agent guide](../AGENTS.md) for current commands.
 
 - New positional servo `nectarGate` blocks the nectar shot (`mechanisms/NectarGate`): Tune
   `NECTAR_GATE_UP` / `NECTAR_GATE_DOWN` (placeholders 0 / 0.5), starts down, auton functions
-  nectarGateUp / nectarGateDown, operator D-pad up toggles it. Not yet run on the robot.
+  nectarGateUp / nectarGateDown, operator D-pad up toggles it. User tested it on the robot: "worked well".
 - Operator alliance: B + D-pad left now toggles BLUE / RED; B + D-pad right is free.
+- Same day, after a robot test: the gate toggle became hold-to-open (D-pad up held = up), and the
+  alliance switch works during INIT only. Why: the user worried the operator would lose track of
+  a toggled gate under match pressure; INIT-only alliance was suggested and agreed (a stray press
+  mid-match would aim at the other hive). Not yet run on the robot.
 
 ## Auto aim sometimes picks the lower hive (2026-12-03)
 

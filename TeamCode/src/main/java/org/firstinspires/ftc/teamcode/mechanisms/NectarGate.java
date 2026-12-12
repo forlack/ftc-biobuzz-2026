@@ -32,8 +32,9 @@ public class NectarGate implements Mechanism {
         down = true;
     }
 
-    public void toggle() {
-        down = !down;
+    /** Teleop: up only while the operator holds the button. */
+    public void setUp(boolean up) {
+        down = !up;
     }
 
     /** The servo moves here, not when up()/down() is called. */
