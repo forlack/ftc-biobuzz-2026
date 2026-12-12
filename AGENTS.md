@@ -19,6 +19,7 @@ Run from the repository root.
 | Build the robot APK | `./gradlew :TeamCode:assembleDebug` |
 | Build with Pedro AutoTune | `./gradlew -Ptuning :TeamCode:assembleDebug` |
 | Script tests | `python3 -B -m unittest discover -s tests -v` |
+| Settings checks (`tests/java/*Check.java`) | `./gradlew -p sim compileJava`, then `javac` and `java` each check with classpath `sim/build/classes/java/main` plus the `org.json` jar from `~/.gradle/caches` |
 | Dashboard simulator at localhost:8686 | `./simulate` |
 | Dashboard browser test | `node tests/e2e/dashboard.e2e.mjs` |
 | USB install and dashboard forward | `./gradlew :TeamCode:installDebug` then `adb forward tcp:8686 tcp:8686` |

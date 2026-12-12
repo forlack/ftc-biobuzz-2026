@@ -245,7 +245,7 @@ try {
     'it labels what gamepad 1 does in the teleop, from the label comments in its code (controls.json, made at build time)');
   const operatorControls = JSON.stringify(controlsList['Field Centric (Java)']['2']);
   check(operatorControls.includes(JSON.stringify(['B + D-pad ←', 'B + D-pad left (INIT only): alliance BLUE / RED']))
-    && operatorControls.includes(JSON.stringify(['D-pad ↑', 'hold: nectar gate up'])),
+    && operatorControls.includes(JSON.stringify(['D-pad ↑', 'hold: nectar gate up (down if set to rest up)'])),
     'the operator\'s B + D-pad left switches the alliance (INIT only), holding D-pad up raises the nectar gate, and the drawer says so');
   await b.waitFor(`[...document.querySelectorAll('#telemetry tr')].some((r) => r.textContent === 'DriverDemo (nobody driving)')`, 3000);
   check(true, 'nobody is driving yet: the simulator\'s demo driver is (text the OpMode did not change since the restart still shows)');

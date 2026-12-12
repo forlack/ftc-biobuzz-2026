@@ -210,7 +210,7 @@ public class PedroAutonomous extends OpMode {
     }
 
     private void showInit() {
-        telemetry.addData("Alliance", Alliance.name() + "   (set on the Tune tab before the match)");
+        telemetry.addData("Alliance", Alliance.name() + "   (Tune tab, or teleop INIT: operator B + D-pad left)");
         if (cameraState.equals("DEAD")) {
             telemetry.addData("CAMERA DEAD", "power-cycle the robot before the match");
         } else if (!cameraState.equals("off")) {

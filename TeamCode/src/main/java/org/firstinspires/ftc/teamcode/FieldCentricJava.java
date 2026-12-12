@@ -63,7 +63,7 @@ public class FieldCentricJava extends LinearOpMode {
     private final Button flywheelsToggleButton = buttons.add(() -> operate.b && operate.a);                       // B + A: flywheels on / off
     private final Button triggersButton        = buttons.add(() -> operate.right_bumper);            // hold: shoot and aim
     private final Button stingerButton         = buttons.add(() -> operate.left_bumper);             // hold: stinger down
-    private final Button nectarGateButton      = buttons.add(() -> operate.dpad_up);                 // hold: nectar gate up
+    private final Button nectarGateButton      = buttons.add(() -> operate.dpad_up);                 // hold: nectar gate up (down if set to rest up)
     private final Button allianceButton        = buttons.add(() -> operate.b && operate.dpad_left);               // B + D-pad left (INIT only): alliance BLUE / RED
 
     private final AimController aim = new AimController();
@@ -72,6 +72,8 @@ public class FieldCentricJava extends LinearOpMode {
     private final java.util.ArrayDeque<Double> distanceReadings = new java.util.ArrayDeque<>();
     private HiveFinder.Sighting lastDistanceSighting;
     private RobotSettings settings;
+    /** After an INIT alliance switch: whether it was saved to robot.json. */
+    private String allianceSaved = "";
     private long lastLoop;
 
     @Override
@@ -100,7 +102,7 @@ public class FieldCentricJava extends LinearOpMode {
                 robot.vision.update();
                 updateAimLights();
                 telemetry.addData("Status", "Ready — operator B + D-pad left switches the alliance");
-                telemetry.addData("Alliance", allianceLine());
+                telemetry.addData("Alliance", allianceLine() + allianceSaved);
                 robot.vision.telemetry(telemetry);
                 robot.batteryTelemetry(telemetry);
                 telemetry.update();
@@ -228,9 +230,12 @@ public class FieldCentricJava extends LinearOpMode {
 
     private void updateAlliance() {
         // The alliance (set on the Tune tab); the operator can switch it during INIT only, so a
-        // stray press in the match can't send auto aim to the other hive.
+        // stray press in the match can't send auto aim to the other hive. Saved to robot.json
+        // (only this value), so it survives a power cycle.
         if (allianceButton.pressed()) {
             Alliance.set(!Alliance.isBlue());
+            String problem = settings.saveOne(Alliance.class, "ALLIANCE");
+            allianceSaved = problem == null ? "   (saved)" : "   (NOT SAVED: " + problem + ")";
         }
     }
 
@@ -245,7 +250,7 @@ public class FieldCentricJava extends LinearOpMode {
         robot.intake.reverse(intakeReverseButton.down());
         robot.triggers.set(triggersButton.down() || forceShootButton.down());
         robot.stinger.set(stingerButton.down());
-        robot.nectarGate.setUp(nectarGateButton.down());
+        robot.nectarGate.teleop(nectarGateButton.down());
         // Flips the same switch the Tune tab shows, so the button and the dashboard always agree.
         if (flywheelsToggleButton.pressed()) {
             Flywheels.FLYWHEELS_ON = !Flywheels.FLYWHEELS_ON;

@@ -22,7 +22,12 @@ for current status and the [agent guide](../AGENTS.md) for current commands.
 - Same day, after a robot test: the gate toggle became hold-to-open (D-pad up held = up), and the
   alliance switch works during INIT only. Why: the user worried the operator would lose track of
   a toggled gate under match pressure; INIT-only alliance was suggested and agreed (a stray press
-  mid-match would aim at the other hive). Not yet run on the robot.
+  mid-match would aim at the other hive). User tested on the robot: working.
+- Alliance switched in teleop INIT is saved to robot.json (`RobotSettings.saveOne`, that value
+  only), because the team may set it and then reboot without using the dashboard. DS shows
+  "(saved)". `tests/java/RobotSettingsSaveOneCheck.java` covers it; not yet run on the robot.
+- `NECTAR_GATE_TELEOP_DOWN` (default true): where the gate rests in teleop; holding D-pad up
+  flips it. Auton always starts down. Not yet run on the robot.
 
 ## Auto aim sometimes picks the lower hive (2026-12-03)
 

@@ -303,6 +303,39 @@ public class RobotSettings {
         }
     }
 
+    /**
+     * Writes one setting's current value into robot.json and leaves every other saved value as
+     * it is, so unsaved Tune edits stay unsaved. Returns null, or why it was not saved. Never
+     * throws. A broken robot.json is left alone: its backup may still be good.
+     */
+    public synchronized String saveOne(Class<?> settingsClass, String name) {
+        try {
+            File location = location();
+            boolean inSync = location.lastModified() == loadedStamp;
+            JSONObject json = new JSONObject();
+            json.put("version", 1);
+            if (location.isFile()) {
+                json = read(location);
+                if (json == null) {
+                    return "robot.json is broken";
+                }
+            }
+            JSONObject section = json.optJSONObject(settingsClass.getSimpleName());
+            if (section == null) {
+                section = new JSONObject();
+                json.put(settingsClass.getSimpleName(), section);
+            }
+            section.put(name, safeGet(settingsClass.getField(name)));
+            RobotFiles.writeAtomically(location, (json.toString(2) + "\n").getBytes(StandardCharsets.UTF_8));
+            if (inSync) {
+                loadedStamp = location.lastModified();   // still what is running, plus this value
+            }
+            return null;
+        } catch (Exception error) {   // anything: this runs in teleop INIT and must not stop it
+            return String.valueOf(error.getMessage());
+        }
+    }
+
     public synchronized String status() {
         return status;
     }

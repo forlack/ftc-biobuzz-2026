@@ -8,12 +8,14 @@ import org.firstinspires.ftc.teamcode.dashboard.Configurable;
 import org.firstinspires.ftc.teamcode.dashboard.Dash;
 import org.firstinspires.ftc.teamcode.lib.AutoFunction;
 
-/** The servo gate in front of the nectar shooter: up or down. It starts down. */
+/** The servo gate in front of the nectar shooter: up or down. It starts down (auton always). */
 @Configurable
 public class NectarGate implements Mechanism {
     /** Servo positions, 0 to 1. Set them on the Tune tab. */
     public static double NECTAR_GATE_UP = 0;
     public static double NECTAR_GATE_DOWN = 0.5;
+    /** Teleop only: where the gate rests (true = down, false = up). Holding the button flips it. */
+    public static boolean NECTAR_GATE_TELEOP_DOWN = true;
 
     private final Servo servo;
     private boolean down = true;
@@ -32,9 +34,9 @@ public class NectarGate implements Mechanism {
         down = true;
     }
 
-    /** Teleop: up only while the operator holds the button. */
-    public void setUp(boolean up) {
-        down = !up;
+    /** Teleop: rests where NECTAR_GATE_TELEOP_DOWN says; the other way while the button is held. */
+    public void teleop(boolean held) {
+        down = NECTAR_GATE_TELEOP_DOWN != held;
     }
 
     /** The servo moves here, not when up()/down() is called. */

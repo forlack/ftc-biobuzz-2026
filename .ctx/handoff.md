@@ -1,31 +1,33 @@
 # Handoff
-_Updated 2026-12-11 16:38 · claude e3f76462 · host cachyos · branch main_
+_Updated 2026-12-11 17:19 · claude e3f76462 · host cachyos · branch main_
 
 ## Status
-Robot runs `comp-ready-2` code plus the nectar gate toggle (user tested: "worked well"); no
-camera crashes since `comp-ready-2`. This commit, not yet run on the robot: gate is hold-to-open
-(operator D-pad up) and the alliance switch (B + D-pad left) works during INIT only.
+Competition is 2026-12-12. Robot tested working: nectar gate hold-to-open, alliance switch INIT
+only. This commit, not yet run on the robot (user deploying and testing now): alliance switched
+in teleop INIT is saved to robot.json; `NECTAR_GATE_TELEOP_DOWN` sets where the gate rests in
+teleop (auton always starts down).
 
 ## Verify
-This session, after the last code change: `./gradlew :TeamCode:assembleDebug` OK,
-`./gradlew -p sim compileJava` OK, script tests passed, `node tests/e2e/dashboard.e2e.mjs`
-191 passed.
+This session, after the last code change: `./gradlew :TeamCode:assembleDebug` OK, sim compiles,
+script tests passed, `RobotSettingsSaveOneCheck` and `RobotSettingsStartupCheck` PASS,
+`node tests/e2e/dashboard.e2e.mjs` 191 passed.
 
 ## Done
-- Hold-to-open gate and INIT-only alliance: `docs/history.md` 2026-12-11,
-  `dashboard/ROBOT-TEST.md` checks 19 and W6.
+- Alliance save and gate teleop default: `docs/history.md` 2026-12-11; robot checks W6 and 19 in
+  `dashboard/ROBOT-TEST.md`; how to run the Java checks: `AGENTS.md` Commands.
 
 ## Next steps
-1. Deploy (press STOP first); run ROBOT-TEST check 19 and W6; test an auton with "intake reverse".
+1. Deploy (press STOP first); run ROBOT-TEST W6 (pick alliance in INIT, "(saved)", power cycle,
+   still chosen; nothing after START) and 19 (gate with the setting on and off; auton starts down).
 2. `./robot-sync pull` and commit the hardware map with `nectarGate` (fill in its hub/port in
-   `docs/hardware.md`) and `settings/robot.json` (gate positions; repo copy is from late October).
+   `docs/hardware.md`) and `settings/robot.json` (repo copy is from late October).
 3. Re-check the distance RPM after the camera move: one shot at 40.2 in and one at 52.2 in;
    re-measure the points if the shots changed.
 4. Press STOP before every deploy. No more arc testing (risk to the Control Hub).
 5. Shooting consistency (mechanical) is the team's current priority.
 
 ## Key files
-- `TeamCode/.../FieldCentricJava.java`, `TeamCode/.../mechanisms/NectarGate.java`, `robot-config/24621-Biobuzz-Main.xml`
+- `TeamCode/.../FieldCentricJava.java`, `TeamCode/.../mechanisms/NectarGate.java`, `TeamCode/.../lib/RobotSettings.java`
 
 ## Suggestions (not discussed)
 - Watch a practice match for buttons the operator hesitates on; Y may be redundant with RB.
@@ -36,5 +38,5 @@ This session, after the last code change: `./gradlew :TeamCode:assembleDebug` OK
 <!-- ctx:sessions -->
 ## Sessions since last handoff
 Ran on host `cachyos`. Their transcripts exist only on that machine: elsewhere, this summary is all there is, so don't search for them.
-- 2026-12-11 16:38 · claude `e3f76462` (this session; summarized above) · Update obsolete FTC station app for Rev driver hub
+- 2026-12-11 17:19 · claude `e3f76462` (this session; summarized above) · Update obsolete FTC station app for Rev driver hub
 <!-- /ctx:sessions -->

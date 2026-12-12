@@ -4,8 +4,8 @@ import org.firstinspires.ftc.teamcode.dashboard.Configurable;
 
 /**
  * Which alliance we are this match: RED or BLUE. Set it before the match on the dashboard's
- * Tune tab (Save to robot keeps it); during a match the operator can switch it (teleop:
- * D-pad left = BLUE, D-pad right = RED). The Driver Station shows it on the first line.
+ * Tune tab (Save to robot keeps it), or in teleop INIT with operator B + D-pad left, which
+ * saves it to robot.json by itself. The Driver Station shows it on the first line.
  *
  * The camera only aims at our own alliance's hive tags.
  */
