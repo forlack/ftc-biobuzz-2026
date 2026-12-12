@@ -25,9 +25,9 @@ for current status and the [agent guide](../AGENTS.md) for current commands.
   mid-match would aim at the other hive). User tested on the robot: working.
 - Alliance switched in teleop INIT is saved to robot.json (`RobotSettings.saveOne`, that value
   only), because the team may set it and then reboot without using the dashboard. DS shows
-  "(saved)". `tests/java/RobotSettingsSaveOneCheck.java` covers it; not yet run on the robot.
+  "(saved)". `tests/java/RobotSettingsSaveOneCheck.java` covers it; user tested on the robot (W6): passed.
 - `NECTAR_GATE_TELEOP_DOWN` (default true): where the gate rests in teleop; holding D-pad up
-  flips it. Auton always starts down. Not yet run on the robot.
+  flips it. Auton always starts down. User tested on the robot (check 19): passed.
 
 ## Auto aim sometimes picks the lower hive (2026-12-03)
 
