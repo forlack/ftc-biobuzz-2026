@@ -4,6 +4,7 @@ Dated notes from the robot, dashboard, and SDK work. Setup details and open item
 in these entries reflect their dates. Start with the [handoff](../.ctx/handoff.md)
 for current status and the [agent guide](../AGENTS.md) for current commands.
 
+- [Nectar gate and alliance toggle](#nectar-gate-and-alliance-toggle-2026-12-11)
 - [Auto aim picks the lower hive](#auto-aim-sometimes-picks-the-lower-hive-2026-12-03)
 - [Camera wedge fixed, comp-ready-2](#camera-wedge-fixed-and-proven-comp-ready-2-2026-12-01)
 - [November camera and flywheel work](#auton-init-camera-check-2026-11-28-deployed)
@@ -11,6 +12,13 @@ for current status and the [agent guide](../AGENTS.md) for current commands.
 - [Dashboard and simulator rollout](#total-chaos-dashboard--simulator--2026-10-23-built-on-branch-dashboard-merged-into-main-2026-10-25-a56f46e)
 - [SDK and toolchain history](#sdk-and-toolchain-history)
 - [Pedro tuning history](#pedro-tuning-history)
+
+## Nectar gate and alliance toggle (2026-12-11)
+
+- New positional servo `nectarGate` blocks the nectar shot (`mechanisms/NectarGate`): Tune
+  `NECTAR_GATE_UP` / `NECTAR_GATE_DOWN` (placeholders 0 / 0.5), starts down, auton functions
+  nectarGateUp / nectarGateDown, operator D-pad up toggles it. Not yet run on the robot.
+- Operator alliance: B + D-pad left now toggles BLUE / RED; B + D-pad right is free.
 
 ## Auto aim sometimes picks the lower hive (2026-12-03)
 

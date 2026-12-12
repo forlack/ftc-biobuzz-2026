@@ -305,8 +305,7 @@ public final class SimOpModes {
         private final Button flywheelsToggleButton = buttons.add(() -> operateButtons[VirtualGamepads.A]);
         private final Button triggersButton = buttons.add(() -> operateButtons[VirtualGamepads.RIGHT_BUMPER]);
         private final Button stingerButton = buttons.add(() -> operateButtons[VirtualGamepads.LEFT_BUMPER]);
-        private final Button blueAllianceButton = buttons.add(() -> operateButtons[VirtualGamepads.DPAD_LEFT]);
-        private final Button redAllianceButton = buttons.add(() -> operateButtons[VirtualGamepads.DPAD_RIGHT]);
+        private final Button allianceButton = buttons.add(() -> operateButtons[VirtualGamepads.DPAD_LEFT]);
         // Aim at the hive: driver Y, as on the robot.
         private final Button aimButton = buttons.add(() -> driveButtons[VirtualGamepads.Y]);
         private final AimController aim = new AimController();
@@ -342,8 +341,7 @@ public final class SimOpModes {
             }
             follower.update();
 
-            if (blueAllianceButton.pressed()) Alliance.ALLIANCE = "BLUE";
-            if (redAllianceButton.pressed()) Alliance.ALLIANCE = "RED";
+            if (allianceButton.pressed()) Alliance.ALLIANCE = "BLUE".equalsIgnoreCase(Alliance.ALLIANCE.trim()) ? "RED" : "BLUE";
             if (intakeToggleButton.pressed()) Intake.INTAKE_ON = !Intake.INTAKE_ON;
             robot.intake(Intake.INTAKE_ON);
             robot.intakeReverse = intakeReverseButton.down();

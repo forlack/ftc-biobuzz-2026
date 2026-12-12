@@ -48,6 +48,7 @@ Hardware names are case-sensitive. Updated from the XML on 2026-10-10:
 | CR servo | `transportPollen` | Expansion Hub 2 (2) | 0 | continuous rotation |
 | CR servo | `triggerPollen` | Expansion Hub 2 (2) | 1 | continuous rotation |
 | Servo | `stinger` | Expansion Hub 2 (2) | 2 | positional |
+| Servo | `nectarGate` | added 2026-12-11; hub and port not yet in the repo's XML | | positional, blocks the nectar shot |
 | Odometry | `pinpoint` | Control Hub (173) | I2C bus 0 (shares it with the IMU; DS slot 1) | goBILDA Pinpoint |
 | IMU | `imu` | Control Hub (173) | I2C bus 0, port 0 | Control Hub BHI260AP |
 

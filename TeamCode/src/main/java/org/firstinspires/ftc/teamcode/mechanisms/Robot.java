@@ -31,6 +31,7 @@ public class Robot {
     public final Flywheels flywheels;
     public final Triggers triggers;
     public final Stinger stinger;
+    public final NectarGate nectarGate;
     public final Vision vision;
 
     private final List<Mechanism> mechanisms = new ArrayList<>();
@@ -51,6 +52,7 @@ public class Robot {
         intake = add(new Intake(hardwareMap));
         triggers = add(new Triggers(hardwareMap));
         stinger = add(new Stinger(hardwareMap));
+        nectarGate = add(new NectarGate(hardwareMap));
         vision = add(new Vision(hardwareMap, useCamera));
     }
 

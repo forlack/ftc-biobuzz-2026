@@ -63,8 +63,8 @@ public class FieldCentricJava extends LinearOpMode {
     private final Button flywheelsToggleButton = buttons.add(() -> operate.b && operate.a);                       // B + A: flywheels on / off
     private final Button triggersButton        = buttons.add(() -> operate.right_bumper);            // hold: shoot and aim
     private final Button stingerButton         = buttons.add(() -> operate.left_bumper);             // hold: stinger down
-    private final Button blueAllianceButton    = buttons.add(() -> operate.b && operate.dpad_left);               // B + D-pad left: alliance BLUE
-    private final Button redAllianceButton     = buttons.add(() -> operate.b && operate.dpad_right);              // B + D-pad right: alliance RED
+    private final Button nectarGateButton      = buttons.add(() -> operate.dpad_up);                 // nectar gate up / down
+    private final Button allianceButton        = buttons.add(() -> operate.b && operate.dpad_left);               // B + D-pad left: alliance BLUE / RED
 
     private final AimController aim = new AimController();
     /** The hive's distance during this aim hold (median of recent readings), inches; NaN when not aiming. */
@@ -229,11 +229,8 @@ public class FieldCentricJava extends LinearOpMode {
 
     private void updateAlliance() {
         // The alliance (set before the match on the Tune tab); the operator can switch it.
-        if (blueAllianceButton.pressed()) {
-            Alliance.set(true);
-        }
-        if (redAllianceButton.pressed()) {
-            Alliance.set(false);
+        if (allianceButton.pressed()) {
+            Alliance.set(!Alliance.isBlue());
         }
     }
 
@@ -248,6 +245,9 @@ public class FieldCentricJava extends LinearOpMode {
         robot.intake.reverse(intakeReverseButton.down());
         robot.triggers.set(triggersButton.down() || forceShootButton.down());
         robot.stinger.set(stingerButton.down());
+        if (nectarGateButton.pressed()) {
+            robot.nectarGate.toggle();
+        }
         // Flips the same switch the Tune tab shows, so the button and the dashboard always agree.
         if (flywheelsToggleButton.pressed()) {
             Flywheels.FLYWHEELS_ON = !Flywheels.FLYWHEELS_ON;

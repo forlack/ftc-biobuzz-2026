@@ -234,7 +234,7 @@ try {
   await b.eval(`document.querySelector('#pad-seg [data-pad="2"]')?.click()`);
   await sleep(200);
   const order2 = await b.eval(`[...document.querySelectorAll('#pad-legend div b')].map((x) => x.textContent)`);
-  check(JSON.stringify(order2) === JSON.stringify(['Y', 'LB', 'RB', 'D-pad ↓', 'B + X', 'B + A', 'B + D-pad ←', 'B + D-pad →']),
+  check(JSON.stringify(order2) === JSON.stringify(['Y', 'LB', 'RB', 'D-pad ↑', 'D-pad ↓', 'B + X', 'B + A', 'B + D-pad ←']),
     `the controls are listed A B X Y, bumpers, triggers, D-pad, then the B combos (${order2.join(', ')})`);
   await b.eval(`document.querySelector('#pad-seg [data-pad="1"]')?.click()`);
   await b.waitFor(`document.querySelector('#pad-status').textContent.includes('as the robot sees it')`);
@@ -244,9 +244,9 @@ try {
     && await b.eval(`document.querySelector('#pad-legend').textContent.includes('A + RB hold: force shoot')`),
     'it labels what gamepad 1 does in the teleop, from the label comments in its code (controls.json, made at build time)');
   const operatorControls = JSON.stringify(controlsList['Field Centric (Java)']['2']);
-  check(operatorControls.includes(JSON.stringify(['B + D-pad ←', 'B + D-pad left: alliance BLUE']))
-    && operatorControls.includes(JSON.stringify(['B + D-pad →', 'B + D-pad right: alliance RED'])),
-    'the operator\'s B + D-pad left / right set the alliance, and the drawer says so');
+  check(operatorControls.includes(JSON.stringify(['B + D-pad ←', 'B + D-pad left: alliance BLUE / RED']))
+    && operatorControls.includes(JSON.stringify(['D-pad ↑', 'nectar gate up / down'])),
+    'the operator\'s B + D-pad left switches the alliance, D-pad up the nectar gate, and the drawer says so');
   await b.waitFor(`[...document.querySelectorAll('#telemetry tr')].some((r) => r.textContent === 'DriverDemo (nobody driving)')`, 3000);
   check(true, 'nobody is driving yet: the simulator\'s demo driver is (text the OpMode did not change since the restart still shows)');
   await b.eval(`document.querySelector('#pad-take').click()`);
@@ -674,7 +674,7 @@ try {
   // The functions come from the mechanisms' @AutoFunction methods: the same list as before.
   const functionNames = (await api('/api/actions')).data.map((a) => a.name).sort();
   check(JSON.stringify(functionNames) === JSON.stringify(['deployStinger', 'flywheelsOff', 'flywheelsOn', 'intakeOff', 'intakeOn',
-    'intakeReverse', 'shoot', 'stowStinger', 'turnTo', 'wait', 'waitForFlywheels']),
+    'intakeReverse', 'nectarGateDown', 'nectarGateUp', 'shoot', 'stowStinger', 'turnTo', 'wait', 'waitForFlywheels']),
     `the Auton Sequence offers the mechanisms' functions plus the steps, nothing hidden (${functionNames.join(', ')})`);
   check(await b.eval(`!document.querySelector('[data-tab="paths"]') && !document.getElementById('visualizer')`),
     'the old Pedro tab is gone (the Auton tab is the path editor)');
